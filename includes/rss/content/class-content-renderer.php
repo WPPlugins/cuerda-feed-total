@@ -1,0 +1,206 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+if ( ! class_exists( 'Cuerda_Content_Renderer' ) ) {
+	/**
+	 * Renders feed content blocks.
+	 */
+	final class Cuerda_Content_Renderer {
+
+		/**
+		 * 本文出力
+		 *
+		 * @param WP_Post $post   投稿オブジェクト.
+		 * @param array   $config feed-config.php の ISP 別設定.
+		 * @param string  $isp    ISP キー（ynf, trl など）.
+		 * @param array   $ctx    インデント等のコンテキスト.
+		 */
+		public static function render( $post, $config, $isp, $ctx = array() ) {
+			$tab3 = isset( $ctx['tab3'] ) ? $ctx['tab3'] : "\t\t\t";
+
+			// 要素名は feed-config.php 側の content セクションから取得（従来通り）.
+			$feed_content_cfg = isset( $config['content'] ) && is_array( $config['content'] ) ? $config['content'] : array();
+			$content_element  = isset( $feed_content_cfg['content_element'] ) ? (string) $feed_content_cfg['content_element'] : 'content:encoded';
+
+			// 代替テンプレの有効/無効などは content-config.php から取得.
+			$content_cfg = Cuerda_Content_Config::get( $isp );
+
+			// 1) テーマ側の代替テンプレートがあれば最優先.
+			$alt_html = Cuerda_Content_Processor::get_alternate_template_output( $post, $isp, $content_cfg );
+			if ( null !== $alt_html ) {
+				$final_html = trim( (string) Cuerda_Content_Processor::process( $alt_html, $isp, $content_cfg, $post ) );
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				echo $tab3 . '<' . $content_element . '><![CDATA[' . $final_html . ']]></' . $content_element . '>' . "\n";
+				return;
+			}
+
+			// 2) 通常ルート.
+			$raw_html = apply_filters(
+				'the_content', // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Use core 'the_content' hook intentionally.
+				(string) get_post_field( 'post_content', $post->ID )
+			);
+
+			// アイキャッチ画像を本文冒頭に差し込む（ISP + オプションに応じて）.
+			$raw_html = self::prepend_icatch_if_enabled( $raw_html, $post, $isp );
+
+			$final_html = trim( (string) Cuerda_Content_Processor::process( $raw_html, $isp, $content_cfg, $post ) );
+
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo $tab3 . '<' . $content_element . '><![CDATA[' . $final_html . ']]></' . $content_element . '>' . "\n";
+		}
+
+		/**
+		 * Adds a featured-image figure to the start of content when add_icatch is enabled.
+		 *
+		 * - オプションは ISP ごとに `cuerda_{isp}_add_icatch` を使用します。
+		 * - キャプション表示の ON/OFF は `cuerda_{isp}_hide_icatch_caption` で制御します。
+		 *   - 1 のとき figcaption を出力しない。
+		 * - クレジット用のオプション/カスタムフィールドは以下を想定しています。
+		 *   - 配信タイトル   : cuerda_{isp}_title
+		 *   - 画像クレジット : cuerda_{isp}_cf_creator
+		 *   - クレジットURL  : cuerda_{isp}_cf_creator_url
+		 *   - キャプション元 : cuerda_{isp}_enclosure_alt (1=タイトル / それ以外=キャプション優先)
+		 *
+		 * @param string  $raw_html 元の本文 HTML.
+		 * @param WP_Post $post     投稿オブジェクト.
+		 * @param string  $isp      ISP キー.
+		 * @return string figure を先頭に付加した本文 HTML.
+		 */
+		protected static function prepend_icatch_if_enabled( $raw_html, $post, $isp ) {
+			if ( ! ( $post instanceof WP_Post ) ) {
+				return $raw_html;
+			}
+
+			$post_id = (int) $post->ID;
+			if ( $post_id <= 0 ) {
+				return $raw_html;
+			}
+
+			$isp_key = sanitize_key( (string) $isp );
+			if ( '' === $isp_key ) {
+				return $raw_html;
+			}
+
+			$option_prefix = 'cuerda_' . $isp_key . '_';
+
+			// 管理画面オプション: 本文冒頭にアイキャッチ画像を出力する.
+			$add_icatch = (int) get_option( $option_prefix . 'add_icatch', 0 );
+			if ( 1 !== $add_icatch ) {
+				return $raw_html;
+			}
+
+			if ( ! has_post_thumbnail( $post_id ) ) {
+				return $raw_html;
+			}
+
+			$thumb_id = (int) get_post_thumbnail_id( $post_id );
+			if ( $thumb_id <= 0 ) {
+				return $raw_html;
+			}
+
+			$thumb = wp_get_attachment_image_src( $thumb_id, 'full' );
+			if ( ! is_array( $thumb ) || empty( $thumb[0] ) ) {
+				return $raw_html;
+			}
+
+			$image_url = $thumb[0];
+
+			$attachment    = get_post( $thumb_id );
+			$image_title   = ( $attachment instanceof WP_Post ) ? (string) $attachment->post_title : '';
+			$image_caption = ( $attachment instanceof WP_Post ) ? (string) $attachment->post_excerpt : '';
+
+			// enclosure_alt: 1 ならタイトルを ALT に、それ以外はキャプション（空ならタイトル）.
+			$enclosure_alt = (int) get_option( $option_prefix . 'enclosure_alt', 0 );
+			if ( 1 === $enclosure_alt ) {
+				$alt_caption = $image_title;
+			} else {
+				$alt_caption = $image_caption;
+			}
+			if ( '' === $alt_caption ) {
+				$alt_caption = $image_title;
+			}
+
+			// 新オプション:
+			// hide_icatch_caption: 1 なら <figcaption> 内にキャプション（画像キャプション／タイトル）を出力しない.
+			// hide_icatch_credit : 1 なら <figcaption> 内にクレジット情報を出力しない.
+			$hide_caption = (int) get_option( $option_prefix . 'hide_icatch_caption', 0 );
+			$hide_credit  = (int) get_option( $option_prefix . 'hide_icatch_credit', 0 );
+
+			$figure_html  = '<figure>' . "\n";
+			$figure_html .= '<img src="' . esc_url( $image_url ) . '" alt="' . esc_attr( $alt_caption ) . '" />' . "\n";
+
+			// 両方 1 の場合は <figcaption> 自体を出力しない（パターン4）。
+			if ( 1 === $hide_caption && 1 === $hide_credit ) {
+				$figure_html .= '</figure>' . "\n";
+				return $figure_html . $raw_html;
+			}
+
+			// ここから <figcaption> を組み立て.
+			// 配信元名称（チャンネルタイトル）: 未設定ならサイト名.
+			$channel_title = (string) get_option( $option_prefix . 'title', '' );
+			if ( '' === $channel_title ) {
+				$channel_title = (string) get_bloginfo( 'name' );
+			}
+
+			// 画像クレジット用カスタムフィールド.
+			$cf_creator_key     = (string) get_option( $option_prefix . 'cf_creator', '' );
+			$cf_creator_url_key = (string) get_option( $option_prefix . 'cf_creator_url', '' );
+
+			$creator_name = ( '' !== $cf_creator_key )
+				? (string) get_post_meta( $post_id, $cf_creator_key, true )
+				: '';
+			$creator_url  = ( '' !== $cf_creator_url_key )
+				? (string) get_post_meta( $post_id, $cf_creator_url_key, true )
+				: '';
+
+			// クレジット部分.
+			$credit_part = '';
+			if ( 1 !== $hide_credit ) {
+				if ( '' !== $creator_name && '' !== $creator_url ) {
+					$credit_part = sprintf(
+						'<a href="%s">%s</a>',
+						esc_url( $creator_url ),
+						esc_html( $creator_name )
+					);
+				} else {
+					$credit_part = sprintf(
+						'<a href="%s">%s</a>',
+						esc_url( home_url( '/' ) ),
+						esc_html( $channel_title )
+					);
+				}
+			}
+
+			// キャプション部分（画像キャプション or タイトル）.
+			$alt_esc      = esc_html( $alt_caption );
+			$caption_part = '';
+			if ( 1 !== $hide_caption && '' !== $alt_esc ) {
+				$caption_part = $alt_esc;
+			}
+
+			// 両方のフラグに応じて figcaption を決定.
+			// A) hide_caption=0, hide_credit=0 → 「<a>クレジット</a> ： キャプション」
+			// B) hide_caption=1, hide_credit=0 → 「<a>クレジット</a>」
+			// C) hide_caption=0, hide_credit=1 → 「キャプション」
+			// D) hide_caption=1, hide_credit=1 → 上で return 済み（<figcaption>なし）
+			$figcaption = '';
+			if ( '' !== $credit_part && '' !== $caption_part ) {
+				$figcaption = sprintf( '%s ： %s', $credit_part, $caption_part );
+			} elseif ( '' !== $credit_part ) {
+				$figcaption = $credit_part;
+			} elseif ( '' !== $caption_part ) {
+				$figcaption = $caption_part;
+			}
+
+			if ( '' !== $figcaption ) {
+				$figure_html .= '<figcaption>' . $figcaption . '</figcaption>' . "\n";
+			}
+
+			$figure_html .= '</figure>' . "\n";
+
+			return $figure_html . $raw_html;
+		}
+	}
+}

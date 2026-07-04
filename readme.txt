@@ -1,202 +1,307 @@
 === Cuerda-Feed-total ===
 
 Contributors: cuerda
-Tags: news feed, rss, xml, cuerda
+Tags: rss, feed, media, cuerda, newsfeed
 Requires at least: 5.8
-Tested up to: 6.8
-Stable tag: 3.3.2
+Tested up to: 7.0
+Stable tag: 4.0.33
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Requires PHP: 7.4
 
-ニュースポータルメディアへのコンテンツ配信用RSSフィードを出力できる業務用のWordPressプラグインです。Yahoo!ニュース、LINEニュース、スマートニュース他多数のメディアに対応。
+WordPress plugin that generates RSS feeds for automated content distribution to Yahoo! News, LINE NEWS, Gunosy, SmartNews, and more.
 
 == Description ==
 
-Cuerda-Feed-total は、WordPressサイトから複数のニュースポータルメディアにコンテンツ配信するためのメディア事業者向けの強力なツールです。
-配信先ごとに異なる仕様のRSSフィードを開発する必要が無く、手軽にコンテンツ配信の自動化を実現します。
+Cuerda-Feed-total is a powerful tool for media companies to distribute content from a WordPress site to multiple news portals.
+It eliminates the need to develop separate RSS feeds for each partner’s specifications and makes automated content distribution simple.
 
-このプラグインを使用するにはサイトのURLと連絡先メールアドレスの[利用申請](https://cuerda.org/hearing_sheet/)が必要です。
-[利用申請](https://cuerda.org/hearing_sheet/)すると外部サーバーにある管理システムでライセンスが発行され、使用できるようになります。
-尚、ライセンスは発行日の翌月末まで無償で提供されます。
-無償期間が終了すると使用できなくなりますので、継続して使用する場合は、[こちら](https://cuerda.org/)より「ライセンスの購入方法」をご覧ください。
+To start using this plugin, first apply for a free trial license:
+Trial Application Form: https://cuerda.org/trial_form/
 
-対応メディア：
-* Yahoo!ニュース
-* Yahoo!JAPANタイムライン
-* LINE NEWS
-* Gunosy（グノシー）、ニュースライト、auサービスToday
-* dmenuニュース
-* ドコモメディア
-* SmartNews（スマートニュース）
-* nordot（SmartNews向け利用）
-* livedoorニュース
-* Rakuten infoseek
-* TRILL
-* antenna*
-* SPORTS BULL
+After we review your application, we will issue a trial license and send you a guidance email within 1–3 business days.
+The trial period is valid until the end of the month following the issue date (JST 23:59:59).
+After the trial period ends, distribution-related features will be disabled unless a paid license is activated.
 
-= 利用規約 =
-[こちら](https://cuerda.org/legal/)から確認できます。
+To continue using the plugin after the trial, apply for a paid license:
+Paid License Application Form: https://cuerda.org/paid_form/
 
-= プライバシーポリシー =
-[こちら](https://cuerda.org/privacy_policy/)から確認できます。
+A paid contract is established when Cuerda reviews your application and activates the license (it is not auto-accepted upon form submission).
+Billing is monthly in arrears (month-end closing, payment due by the end of the following month).
 
-== 主な機能 ==
+For an overview of the full process, see:
+License purchase guide: https://cuerda.org/license/
 
-- 配信先が指定するRSSフィードの仕様に準拠
-- 投稿本文が配信先の仕様に準拠した形式に自動変換
-- カテゴリーやタグ、著者毎に配信する・しないを設定可能
-- 関連記事リンクを自動配信
-- 新規投稿・更新・削除が配信先に自動で反映
-- 投稿本文を解析し標準地域コードを自動で出力
-- 投稿で設定されたアイキャッチ画像を自動で配信
-- その他、多数の機能設定
+Supported media:
+* Yahoo! News（JAPAN）
+* Yahoo! JAPAN Timeline（JAPAN）
+* LINE NEWS（JAPAN）
+* Gunosy, NewsPass, au Service Today（JAPAN）
+* dmenu News（JAPAN）
+* docomo Media（JAPAN）
+* SmartNews（JAPAN）
+* nordot (Use Smartformat for SmartNews)
+* livedoor News（JAPAN）
+* Rakuten Infoseek（JAPAN）
+* TRILL（JAPAN）
+* antenna*（JAPAN）
+* SPORTS BULL（JAPAN）
 
-[詳しく見る](https://cuerda.org/spec/)
+= Learn about the plugin through its design principles =
+See [here](https://cuerda.org/specifications/).
+
+= Terms of Use =
+See [here](https://cuerda.org/legal/).
+
+= Privacy Policy =
+See [here](https://cuerda.org/privacy_policy/).
+
+= Uninstall =
+When Cuerda-Feed-total is uninstalled, it will remove all plugin data from the database.
+Specifically, all options and transients with the `cuerda_` prefix, as well as the post meta key `cuerda_revision_status`, will be deleted across all sites (including multisite networks).
+
+== Features ==
+
+- Complies with the RSS feed specifications required by each media partner
+- Automatically transforms post content into the required format for each partner
+- Configure inclusion/exclusion rules per category, tag, or author
+- Automatic related article links
+- New posts, updates, and deletions are automatically reflected in partner feeds
+- Parses post content to output standard regional codes
+- Automatically distributes featured images set in posts
+- Many other configuration options available
+
+[Learn more](https://cuerda.org/specifications/)
 
 == Installation ==
 
-1. WordPressの管理画面から「プラグイン」ページにアクセスし、「新規追加」をクリックします。
-2. 検索ボックスに「Cuerda-Feed-total」と入力し、インストールボタンをクリックします。
-3. インストール完了後、「有効化」をクリックします。
-4. [利用申請](https://cuerda.org/hearing_sheet/)してください。
-5. クエルダよりライセンス発行完了の連絡が来ましたら、プラグインの全機能が利用可能になります。
-6. WordPressの管理画面から「設定」ページにアクセスし、「cuerda 配信フィード設定」をクリックして設定を開始してください。
+1. Go to the **Plugins** page in the WordPress admin and click **Add New**.
+2. Enter “Cuerda-Feed-total” in the search box and click **Install**.
+3. After installation, click **Activate**.
+4. Apply for a free trial license: https://cuerda.org/trial_form/
+5. After you receive confirmation that the trial license has been issued, the plugin’s distribution features become available.
+6. From the WordPress admin, go to **Settings → Cuerda Feed Settings** to start configuration.
+7. To continue after the trial, apply for a paid license: https://cuerda.org/paid_form/
 
 == Frequently Asked Questions ==
 
-= 利用申請に必要な情報は何ですか？ =
+= How do I start using the plugin? =
+1) Install and activate the plugin.
+2) Apply for a free trial license:
+   https://cuerda.org/trial_form/
+3) After we review your application, we will issue a trial license (usually within 1–3 business days).
 
-* Cuerda-Feed-total プラグインを利用するサイトのドメイン（FQDN）
-* 任意で開発環境のドメイン（FQDN）
-* 連絡先メールアドレス
+= What information is required for the trial application? =
+- Contact email address
+- Production site URL (domain)
+- Optional: One development environment URL (domain)
 
-= 利用申請は何のために必要ですか？ =
-利用するドメインからのライセンス確認用アクセスを、外部にあるCuerda管理サーバーに許可し、ライセンス発行します。
-これにより Cuerda-Feed-total プラグインが利用できるようになります。
+= What information is required for the paid application? =
+- Production site URL (domain)
+- Billing information for invoice delivery (company name, address, phone number, invoice PDF email, etc.)
+- Optional: One development environment URL (domain)
 
-= このプラグインは有料ですか？ =
-はい、Cuerda-Feed-total プラグインは1か月毎の有料のライセンスが必要です。ライセンス購入方法は[こちら](https://cuerda.org/)からご確認ください。
+= Why is an application required? =
+It authorizes license validation for the specified domain and enables access to the external Cuerda management server.
+This is required to use Cuerda-Feed-total’s distribution features.
 
-= 無料で利用することはできますか？ =
-ライセンス発行日の翌月末まですべての機能を無料で利用できます。その後にライセンスの購入をしない場合はプラグインの機能が制限されます。
+= Is this plugin paid? =
+Yes. Cuerda-Feed-total is a monthly paid license service.
+You can start with a free trial, and a paid license is required for continued use after the trial ends.
 
-= 非公開の開発環境サイトでも利用できますか？ =
-はい、できます。本番環境のサイトで有料ライセンスを購入していれば、非公開の開発環境サイトでは無料で利用できます。
+= Can I use it for free? =
+Yes. The trial license is free until the end of the month following the license issue date (JST 23:59:59).
+After that, distribution-related features will be disabled unless a paid license is activated.
 
-= 短期間の利用や途中解約はできますか？ =
-はい、できます。途中解約は、利用を終了したい日をメールでお知らせください。解約月のライセンス料金は日割り計算になります。
+= When does billing start? =
+Billing start depends on when the paid license is activated:
+- If activated during the trial period: billing starts at 0:00 (JST) on the day after the trial ends.
+- If activated after the trial has ended: billing starts on the activation date (restart date). The first month may be prorated.
 
-= ライセンスの支払い方法は？ =
-毎月の請求書による後払いです。銀行振込、クレジットカードが利用できます。
+= How is the license fee calculated? =
+The license fee is JPY 10,000 per month (tax excluded) per production domain.
+Billing is monthly in arrears (month-end closing, payment due by the end of the following month).
+Bank transfer and credit card are accepted.
 
-= 個人でもライセンス購入はできますか？ =
-はい、個人や法人に関わらず購入できます。
+= Can I use it on a non-public development environment? =
+Yes. One development environment domain can be used for free while the production license remains active.
+The development site must be access-restricted (e.g., IP restriction or Basic Authentication).
 
-= ライセンスの確認に外部サーバーとの通信は必要ですか？ =
-はい、ライセンスの確認のために、外部サーバーへの定期的な通信が必要です。この通信が行われない場合、プラグインの機能が制限されます。
+If you push content to external partners from the development environment, use only the partner’s designated test FTP accounts and Cuerda pre-verification FTP accounts (do not use production FTP accounts).
 
-= ライセンス確認のための外部サーバーとの通信内容は？ =
-プラグインは RSSフィードへのアクセス元（主に配信先の定期クローラー）が明示しているリファラ情報と共に GET メソッドで外部サーバーにアクセスし、HTTP ステータスコード（200 OK など）のレスポンスを受け取ることでライセンス確認しています。
+= What happens when the trial ends or the license becomes inactive? =
+Distribution-related features will be disabled.
+You can still access the admin settings screens to check the license status and review configuration.
 
-= サポートはどのように受けられますか？ =
-次のサポートをメールやオンライン・ミーティングにて無料で提供しています（日本語のみ）。
+= Can I use it for a short period or cancel midway? =
+Yes. Mid-term cancellation is possible by notifying us via email.
+The license fee for the cancellation month may be prorated depending on the contract status and billing start date.
 
-- プラグインの設定に関するサポート
-- 一部配信先で義務付けられているテスト配信に向けた事前テスト
-- ライセンス料金のお支払いに関する相談
+= Is communication with an external server required for license validation? =
+Yes. Periodic communication with the external Cuerda management server is required.
+If this communication does not occur, the plugin’s distribution features may be disabled.
+
+= What information is sent for license validation? =
+The plugin accesses the external server via HTTP requests, along with referrer information from RSS feed crawlers when available.
+License validity is determined by the HTTP status code returned by the management server (e.g., 200 OK).
+
+= Where can I find terms and policies? =
+Terms of Use:
+https://cuerda.org/legal/
+
+Privacy Policy:
+https://cuerda.org/privacy_policy/
+
+= How can I get support? =
+The following free support is available by email or online meeting (Japanese only):
+* Plugin configuration assistance
+* Pre-distribution tests required by some partners
+* License payment consultation
 
 == Screenshots ==
 
-1. cuerda 配信設定
+1. Cuerda distribution settings
+2. Cuerda main settings page
+3. Post edit screen – distribution control
 
 == Changelog ==
 
-= 3.3.2 =
-* 本文がHTMLを使用しないプレーンテキストのみである場合でも、改行コードを段落として整形したHTMLを配信できる機能を追加しました。
+= 4.0.33 =
+* Fixed an issue where tab-only lines could remain in YNF feed body output.
+* Fixed a PHP warning that could occur when saving post-level distribution exclusion settings.
+* Improved the storage location for diagnostic debug logs.
 
-= 3.3.1 =
-* 「サイトのキャッチコピー」が空の場合の代替文を登録できる機能を追加しました。
+= 4.0.32 =
+* Fixed an issue where the sentence deletion setting was not applied to Yahoo! News generated XML or RSS description fields.
+* Refreshed the LINE NEWS feed snapshot cache key to prevent older cached XML from being reused after this fix.
 
-= 3.3.0 =
-* 投稿本文にあるショートコードを削除するオプションを追加しました。
-* 投稿本文の末尾に指定のカスタムフィールドを追加出力できるオプションを追加しました。
-* グノシー各サービス毎に配信から除外するタグを指定できるようにしました。
+= 4.0.31 =
+* Fixed an issue where the excluded posts setting could not be saved in distribution settings.
 
-= 3.2.1 =
-* 関連リンクから特定のタグが付与された投稿を除外できるようになりました。
+= 4.0.30 =
+* Improved LINE NEWS feed performance by adding an internal snapshot cache for generated RSS output.
+* Added cache invalidation for post updates, status changes, option changes, related post meta changes, and category/tag relationship changes.
 
-= 3.2.0 =
-* Yahoo!ニュース にて自動関連リンク機能だけでなく、投稿のカスタムフィールドで指定した関連リンクを利用できるようになりました。
-* Gunosy（グノシー）、ニュースパス にて本文中の Table タグを仕様に合わせて整形する機能を追加しました。
+= 4.0.29 =
+* Excluded password-protected posts from feed items, channel date calculations, and related link candidates. Improved related tag exclusions for LINE NEWS and Yahoo! News.
 
-= 3.1.0 =
-* Yahoo!ニュース 記事中の「関連写真リンク」を利用できるようになりました。
+= 4.0.28 =
+* Improved an issue where captions for images embedded in posts could remain in Yahoo! News output.
 
-= 3.0.20 =
-* Yahoo!JAPANタイムライン向けにて新規投稿日時のロジックを最適化しました。
+= 4.0.27 =
+* Added a LINE NEWS option to suppress duplicate image caption text when data-caption is generated from figcaption.
 
-= 3.0.19 =
-* Yahoo!JAPANタイムライン向けにて投稿更新日時のロジックを最適化しました。
+= 4.0.26 =
+* Improved related link output handling.
 
-= 3.0.18 =
-* Yahoo!ニュース 向け FTP 配信ロジックの最適化を行いました。
-* Yahoo!JAPANタイムライン、LINE NEWS にてタイトルに含まれる参照文字の取り扱いを変更しました。
+= 4.0.25 =
+* Improved processing of Instagram embed code for LINE NEWS.
 
-= 3.0.17 =
-* LINE NEWS 向けRSSフィードのコンテンツ品質向上の修正を行いました。
+= 4.0.24 =
+* Improved the final content formatting for LINE NEWS.
 
-= 3.0.16 =
-* dmenuニュース・gooニュース向けRSSフィードのコンテンツ品質向上の修正を行いました。
+= 4.0.23 =
+* Added an option to enable or disable output of the main image source information for LINE NEWS.
 
-= 3.0.15 =
+= 4.0.22 =
+* Fixed a bug related to the category settings for Yahoo! News.
+* Improved the final content cleanup process for all supported ISPs.
 
-▽dmenuニュース・gooニュース
-* （機能改善）figure 要素はあるが、img 要素に alt 属性、又は data-caption 属性が無い、且つ figure/figcaption 要素が無いか、有ったとしても内容が空の場合、figure タグと figcaption タグを除去します。
+= 4.0.21 =
+* Fixed a bug related to photo-type related links for Yahoo! News.
 
-▽LINE NEWS
-* （機能改善）figure/img 要素に data-caption 属性値がセットされていない場合、 figure/figcaption の内容を data-caption 属性として代替セットします。
-* （機能改善）img 要素に data-caption 属性値がセットされていないが、alt 属性値がセットされている場合、alt 属性値を data-caption 属性として代替セットします。
-* （不具合改善）ブロック要素をラップする a 開始タグをインライン要素と判定し p タグでラップしてしまう不具合を修正しました。
-* （不具合改善）a タグを除去するオプションを適用すると data-caption のセットに問題が発生する不具合を修正しました。
+= 4.0.20 =
+* Improved RSS output to exclude posts scheduled for a future publish date.
 
-= 3.0.14 =
-* 【重要】投稿ステータスが保留（レビュー待ち）にも関わらず配信されてしまうバグを修正しました。
-* 投稿内の YouTube 埋め込みタグの配信先仕様に合わせた改善を追加しました。
-* 公開対象日時の投稿更新日時について30日前から180日前に上限を引き上げました。
+= 4.0.19 =
+* Fixed an issue where Yahoo! News XML could include invalid characters depending on the server environment.
 
-= 3.0.13 =
-* アンカーリンクを無効にできる選択を追加他、品質向上の改善をいたしました。
+= 4.0.18 =
+* Adjusted the placement of the “Cuerda Feed” item in the WordPress admin menu.
+* Improved an issue where Yahoo! News XML could become garbled depending on the server environment.
 
-= 3.0.12 =
-* LINE NEWS 向けRSSフィードのコンテンツ品質向上の修正を行いました。
+= 4.0.17 =
+* Fixed an issue where the DateId element in Yahoo! News XML could sometimes be output incorrectly.
 
-= 3.0.11 =
-* LINE NEWS 向けRSSフィードのコンテンツ品質向上の修正を行いました。
+= 4.0.16 =
+* Optimized the image output processing in post content.
+* Added security measures to prevent direct access.
+* Improved handling of Instagram embed code.
 
-= 3.0.10 =
-* 配信対象 post_type の指定ロジックを修正しました。
+= 4.0.15 =
+* Optimized the pattern removal feature using regular expressions.
 
-= 3.0.9 =
-* FTP サーバー利用時のエラー処理を追加しました。
+= 4.0.14 =
+* Added an element for LINE NEWS feeds to explicitly indicate when an article was unpublished.
+* Added an element for LINE NEWS feeds to explicitly indicate that the item is a published article.
 
-= 3.0.8 =
-* FTP サーバー利用時のエラー処理を追加しました。
+= 4.0.13 =
+* Improved the output of required elements.
 
-= 3.0.7 =
-* LINE NEWS RSS の HTML 置換の一部を改善しました。
+= 4.0.12 =
+* Fixed an issue where RSS feeds could return zero items after upgrading from v3 to v4.
+* Fixed the date filter behavior when both “after published date” and “after modified date” are set.
 
-= 3.0.6 =
-* PHPの必須バージョンを 8.0 から 7.4 にいたしました。
+= 4.0.11 =
+* Fixed an issue where some distribution settings pages could show an “insufficient permissions” error after updating.
+* Fixed an issue that could cause the cuerda_total feed endpoint to return a server error (500) in some environments.
 
-= 3.0.5 =
-* 初回リリース
+= 4.0.10 =
+* Improved in-content image rendering for LINE NEWS.
+
+= 4.0.9 =
+* Added a feature to include the latest posts as external links in LINE NEWS.
+
+= 4.0.8 =
+* Refined the logic for determining the number of related links to output.
+
+= 4.0.7 =
+* When outputting the featured image at the beginning of the content, you can now control the display of the image credit and the caption independently.
+
+= 4.0.6 =
+* Added an option to toggle whether to display the caption when showing the featured image at the beginning of the post content.
+* Added an option to enable or disable output of the article summary for Yahoo! News.
+
+= 4.0.5 =
+* Added an option to display the featured image at the beginning of the content for Gunosy.
+* Fixed incorrect output of analytics tracking tags.
+* Improved behavior so that the gnf:modified element is still output even when delivery control is enabled.
+
+= 4.0.4 =
+* Fixed an issue where content after the site description was not output when the post body contained a “more” comment tag.
+* Fixed an issue where the “Exclude tags from distribution” setting did not work.
+* Fixed an issue with per-post distribution control.
+* Improved Gunosy integration to keep the deprecated “Category selection” option available for the time being.
+* Improved anchor (a ) link output control for Gunosy and SmartNews.
+
+= 4.0.3 =
+* Fixed a bug in the related link output for Yahoo! News.
+
+= 4.0.2 =
+* Added a notice indicating that a distribution specification document is required to confirm mutual agreement with distribution partners.
+
+= 4.0.1 =
+* Improved the plugin settings menu.
+* Improved RSS feeds following the termination of goo News.
+
+= 3.x series =
+For details of versions 3.x and earlier, please see the plugin’s documentation site:
+https://cuerda.org/changelog/
 
 == License ==
 
-Cuerda-Feed-total プラグインはライセンスが必要です。
-先ずはサイトのURLと連絡先メールアドレスの[利用申請](https://cuerda.org/hearing_sheet/)を行ってください。
-[利用申請](https://cuerda.org/hearing_sheet/)すると外部サーバーにある管理システムで無料ライセンスが発行され、使用できるようになります。
-無料ライセンスは発行日の翌月末まで提供されます。
-無料期間が終了すると使用できなくなりますので、継続して使用する場合は、[こちら](https://cuerda.org/)より「ライセンスの購入方法」をご覧ください。
+Cuerda-Feed-total requires a license (free trial available).
+
+Start with a free trial application:
+https://cuerda.org/trial_form/
+
+After review, we will issue a trial license and notify you by email within 1–3 business days.
+The trial is valid until the end of the month following the issue date (JST 23:59:59).
+After the trial ends, distribution-related features will be disabled unless a paid license is activated.
+
+To continue using the plugin after the trial, apply for a paid license:
+Paid License Application Form: https://cuerda.org/paid_form/
+
+A paid contract is established when Cuerda reviews the application and activates the license (not auto-accepted upon form submission).
+For details, see:
+https://cuerda.org/license/

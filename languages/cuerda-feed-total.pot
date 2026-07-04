@@ -1,0 +1,1749 @@
+# Copyright (C) 2026 Kimiya Watabe / cuerda
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Cuerda-Feed-total 4.0.27\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/cuerda-feed-total\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-04-27T11:08:24+09:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: cuerda-feed-total\n"
+
+#. Plugin Name of the plugin
+#: cuerda-feed-total.php
+msgid "Cuerda-Feed-total"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: cuerda-feed-total.php
+msgid "https://cuerda.org/"
+msgstr ""
+
+#. Description of the plugin
+#: cuerda-feed-total.php
+msgid "This is an RSS feed plugin for external distribution of media content."
+msgstr ""
+
+#. Author of the plugin
+#: cuerda-feed-total.php
+msgid "Kimiya Watabe / cuerda"
+msgstr ""
+
+#. Author URI of the plugin
+#: cuerda-feed-total.php
+msgid "https://s317.com/"
+msgstr ""
+
+#: cuerda-feed-total.php:52
+msgid "Settings"
+msgstr ""
+
+#: cuerda-feed-total.php:82
+msgid "Cuerda-Feed-total is not installed correctly. Missing files:"
+msgstr ""
+
+#: cuerda-feed-total.php:105
+msgid "Cuerda_Loader class not found. Please verify includes/loader.php."
+msgstr ""
+
+#: cuerda-feed-total.php:124
+msgid "Initialization function cuerda_feed_total_init() not found in includes/init.php."
+msgstr ""
+
+#. translators: %s: Distribution (feed) name, e.g., "LINE NEWS".
+#: includes/admin/class-admin-distribution.php:54
+#, php-format
+msgid "Manage %s Feed"
+msgstr ""
+
+#: includes/admin/class-admin-distribution.php:84
+msgid "Invalid page slug."
+msgstr ""
+
+#: includes/admin/class-admin-distribution.php:87
+msgid "Missing page parameter."
+msgstr ""
+
+#. translators: This is the heading for the feed settings page. %s represents the feed title.
+#: includes/admin/class-admin-distribution.php:93
+#, php-format
+msgid "Feed Settings for %s"
+msgstr ""
+
+#: includes/admin/class-admin-distribution.php:98
+msgid "View category ID list"
+msgstr ""
+
+#: includes/admin/class-admin-distribution.php:99
+msgid "Close category ID list"
+msgstr ""
+
+#: includes/admin/class-admin-distribution.php:100
+msgid "View tag ID list"
+msgstr ""
+
+#: includes/admin/class-admin-distribution.php:101
+msgid "Close tag ID list"
+msgstr ""
+
+#: includes/admin/class-admin-distribution.php:102
+msgid "View author ID list"
+msgstr ""
+
+#: includes/admin/class-admin-distribution.php:103
+msgid "Close author ID list"
+msgstr ""
+
+#: includes/admin/class-admin-license.php:22
+msgid "License Status"
+msgstr ""
+
+#: includes/admin/class-admin-license.php:101
+msgid "Distribution Target"
+msgstr ""
+
+#: includes/admin/class-admin-license.php:102
+#: includes/admin/class-admin-settings.php:239
+#: includes/admin/class-admin.php:95
+msgid "License"
+msgstr ""
+
+#: includes/admin/class-admin-license.php:103
+msgid "Note"
+msgstr ""
+
+#: includes/admin/class-admin-license.php:114
+msgid "Licensed"
+msgstr ""
+
+#: includes/admin/class-admin-license.php:115
+msgid "Not Licensed"
+msgstr ""
+
+#: includes/admin/class-admin-license.php:122
+msgid "You can use this without submitting an application or purchasing a license."
+msgstr ""
+
+#: includes/admin/class-admin-license.php:136
+msgid "Cuerda Inquiry Form (external site)"
+msgstr ""
+
+#. translators: %s: Cuerda Inquiry Form link.
+#: includes/admin/class-admin-license.php:144
+#, php-format
+msgid "Please contact us via → %s."
+msgstr ""
+
+#: includes/admin/class-admin-options.php:215
+#: includes/admin/class-admin-options.php:221
+#: includes/admin/class-admin-options.php:228
+msgid "ID="
+msgstr ""
+
+#: includes/admin/class-admin-options.php:397
+msgid "Map Categories"
+msgstr ""
+
+#: includes/admin/class-admin-options.php:429
+msgid "Select Category"
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:41
+msgid "About Cuerda-Feed-total"
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:44
+msgid "This plugin automatically generates RSS feeds that comply with the specifications required by external news portal sites when distributing WordPress content. By automating distribution, it helps reduce distribution costs and improve content quality."
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:49
+msgid "Cuerda-Feed-total plugin is subscription-based, but all features can be used free of charge for a limited time until payment procedures are completed."
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:54
+msgid "Please carefully consider whether to use the Cuerda-Feed-total plugin after going through the following steps."
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:59
+msgid "Have you obtained approval from the distribution partner for content integration?"
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:63
+msgid "In many cases, distribution partners will review whether your content complies with quality and regulation requirements. If no issues are found, the partner will agree to conclude a distribution contract with you."
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:68
+msgid "Apply to use the Cuerda-Feed-total plugin."
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:72
+msgid "Once distribution is agreed, the next step is to verify whether RSS feed integration with the partner is possible. To try the test RSS feed, please submit your application via the trial application form (free)."
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:76
+msgid "Cuerda-Feed-total Trial Application Form (free) (external site)"
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:81
+msgid "Check the license status of the Cuerda-Feed-total plugin."
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:85
+msgid "After submitting your application, a license will usually be issued within three days and you can use the plugin for free until the end of the following month. First, check on the license page whether the distribution targets you want to use are available. If not, please contact us using the inquiry form."
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:89
+msgid "License Page"
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:93
+#: includes/admin/class-admin-settings.php:110
+msgid "Inquiry Form (external site)"
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:98
+msgid "Configure the Cuerda-Feed-total plugin."
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:102
+msgid "From \"Basic Settings\" → \"Select distribution targets to use\", check the desired targets and save. Then additional target-specific setting menus will appear. If you are unsure about the basic or target-specific settings, please request free support through the inquiry form."
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:106
+msgid "Basic Settings"
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:115
+msgid "Have you decided the distribution start date?"
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:119
+msgid "When the free license validity period of the Cuerda-Feed-total plugin is less than one month, you will receive an email from Cuerda with guidance on purchasing a paid subscription. If you wish to continue using the plugin after the free period ends, please submit your application via the paid subscription application form (monthly)."
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:123
+msgid "Paid Subscription Application Form (monthly) (external site)"
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:143
+msgid "Settings saved."
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:147
+#: includes/admin/class-admin.php:103
+#: includes/admin/class-admin.php:104
+msgid "General Settings"
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:188
+msgid "Select Distribution Targets"
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:230
+msgid "Check the boxes and click \"Save Changes\" to enable RSS feed settings for the selected distribution targets."
+msgstr ""
+
+#: includes/admin/class-admin-settings.php:240
+msgid "Enter your license details here."
+msgstr ""
+
+#: includes/admin/class-admin.php:83
+msgid "Cuerda Feed Settings"
+msgstr ""
+
+#: includes/admin/class-admin.php:84
+msgid "Cuerda Feed"
+msgstr ""
+
+#: includes/admin/class-admin.php:94
+msgid "License Management"
+msgstr ""
+
+#: includes/admin/class-post-ctrl.php:196
+#: includes/admin/class-post-ctrl.php:366
+msgid "Feed distribution"
+msgstr ""
+
+#: includes/admin/class-post-ctrl.php:223
+#: includes/admin/class-post-ctrl.php:367
+msgid "Checked destinations will not be distributed."
+msgstr ""
+
+#: includes/functions-license.php:89
+msgid "Access to the license server was blocked by a firewall or security system. Please contact your server administrator to allow access to cuerda.org."
+msgstr ""
+
+#. translators: %s is the URL to the external application form
+#: includes/functions-license.php:99
+#, php-format
+msgid "You can use the plugin by submitting a usage application. <a href=\"%s\" title=\"You will be redirected to the application form on an external site.\" target=\"_blank\" rel=\"noopener noreferrer\">Click here to open the application form</a>."
+msgstr ""
+
+#: includes/functions-license.php:117
+msgid "The license server is currently under maintenance. This will not affect your ability to use the plugin."
+msgstr ""
+
+#: includes/functions-utils.php:299
+msgid "Post Statuses to Include"
+msgstr ""
+
+#: includes/functions-utils.php:300
+msgid "If left blank, the default is \"publish,draft,private,pending,trash\" (Published, Draft, Private, Pending Review, Trash). Normally, this does not need to be changed. However, if you have customized your site by modifying or adding post statuses, set the corresponding values here. For multiple statuses, separate them with commas."
+msgstr ""
+
+#: includes/functions-utils.php:302
+msgid "Example => publish,draft,private,pending,trash,future"
+msgstr ""
+
+#: includes/functions-utils.php:307
+msgid "Post Types to Include"
+msgstr ""
+
+#: includes/functions-utils.php:308
+msgid "If left blank, the default is \"post\". Normally, this does not need to be changed. However, if you have customized your site by modifying or adding post types, set the corresponding values here. For multiple post types, separate them with commas."
+msgstr ""
+
+#: includes/functions-utils.php:310
+msgid "Example => post,page,custom"
+msgstr ""
+
+#: includes/functions-utils.php:318
+msgid "Show distribution controls in the post editor"
+msgstr ""
+
+#: includes/functions-utils.php:319
+msgid "When checked, a distribution control panel appears in the post editor sidebar, allowing you to enable or disable distribution for each destination."
+msgstr ""
+
+#: includes/functions-utils.php:320
+msgid "Show"
+msgstr ""
+
+#: includes/functions-utils.php:323
+msgid "Custom field name for YouTube"
+msgstr ""
+
+#: includes/functions-utils.php:324
+msgid "If you specify a YouTube embed in a custom field on the post edit screen, set that custom field’s name here. If the custom field contains either an embed tag or a video embed URL, the YouTube video will be embedded at the beginning of the content for distribution."
+msgstr ""
+
+#: includes/functions-utils.php:325
+msgid "* If the embed tag is written directly in the post content, it will be distributed regardless of this setting."
+msgstr ""
+
+#: includes/functions-utils.php:331
+msgid "Site URL"
+msgstr ""
+
+#: includes/functions-utils.php:332
+msgid "You usually don't need to set anything. Specify this explicitly only if the channel/link element is not output correctly."
+msgstr ""
+
+#: includes/functions-utils.php:339
+msgid "Related Articles Link Path"
+msgstr ""
+
+#: includes/functions-utils.php:340
+msgid "Normally, no settings are required. You can change the destination of related article links as follows:<br>▽ Example of a normal article page URL<br>https://sample.com/article/123<br>▽ Example of a modified URL (insert a special directory [front] before the article ID)<br>https://sample.com/article/front/"
+msgstr ""
+
+#: includes/functions-utils.php:347
+msgid "Disable RSS Access Log Transmission"
+msgstr ""
+
+#: includes/functions-utils.php:348
+msgid "Check this box if you do not want the plugin to send access logs (IP address, browser) when an RSS feed is generated."
+msgstr ""
+
+#: includes/functions-utils.php:351
+msgid "Disable Debug Info in RSS Feed"
+msgstr ""
+
+#: includes/functions-utils.php:352
+msgid "Check this box if you do not want admin debugging info (settings output) to appear in the feed when ?admin=true is used."
+msgstr ""
+
+#: includes/functions-utils.php:359
+msgid "This Site Name"
+msgstr ""
+
+#: includes/functions-utils.php:360
+msgid "If left blank, the default site title "
+msgstr ""
+
+#: includes/functions-utils.php:361
+msgid " will be used. If you want to use a different name in the RSS feed, enter it here."
+msgstr ""
+
+#: includes/functions-utils.php:367
+msgid "This Site Tagline"
+msgstr ""
+
+#: includes/functions-utils.php:368
+msgid "If left blank, the default site tagline "
+msgstr ""
+
+#: includes/functions-utils.php:369
+msgid " will be used. If you want to use a different tagline in the RSS feed, enter it here."
+msgstr ""
+
+#: includes/functions-utils.php:375
+msgid "Number of days for feed inclusion"
+msgstr ""
+
+#: includes/functions-utils.php:376
+#: includes/functions-utils.php:386
+msgid "If left blank, the default is "
+msgstr ""
+
+#: includes/functions-utils.php:377
+msgid " days. Only posts published within this time frame will be included in the feed."
+msgstr ""
+
+#: includes/functions-utils.php:379
+#: includes/functions-utils.php:389
+msgid "days ago"
+msgstr ""
+
+#: includes/functions-utils.php:385
+msgid "Number of days for feed updates inclusion"
+msgstr ""
+
+#: includes/functions-utils.php:387
+msgid " days. Only posts updated within this time frame will be included in the feed."
+msgstr ""
+
+#: includes/functions-utils.php:395
+msgid "Maximum number of posts in feed"
+msgstr ""
+
+#: includes/functions-utils.php:396
+msgid "If left blank, the default is a maximum of "
+msgstr ""
+
+#: includes/functions-utils.php:397
+msgid " posts included in the feed."
+msgstr ""
+
+#: includes/functions-utils.php:398
+msgid "This is usually set based on the number of new and updated posts per day. A higher number of posts in the feed may increase server load."
+msgstr ""
+
+#: includes/functions-utils.php:399
+#: includes/functions-utils.php:525
+#: includes/functions-utils.php:535
+msgid "posts"
+msgstr ""
+
+#: includes/functions-utils.php:405
+msgid "Expiration Period for Article on Destination"
+msgstr ""
+
+#: includes/functions-utils.php:406
+msgid "If left blank, the default is unlimited. Specify a number of days between 1 and 365 from the article's publication date. Articles that exceed the expiration period will be regularly removed from the destination."
+msgstr ""
+
+#: includes/functions-utils.php:409
+msgid " days"
+msgstr ""
+
+#: includes/functions-utils.php:415
+msgid "Primary Category Name"
+msgstr ""
+
+#: includes/functions-utils.php:416
+msgid "The specified category name will be used as the primary category for distribution. Normally, this does not need to be set. However, if the distribution service requires a specific category name to be placed at the beginning, enter it here."
+msgstr ""
+
+#: includes/functions-utils.php:418
+msgid "Example: Entertainment"
+msgstr ""
+
+#: includes/functions-utils.php:423
+msgid "Categories to Include in Distribution"
+msgstr ""
+
+#: includes/functions-utils.php:424
+msgid "If left blank, all categories will be included for distribution. Use category IDs separated by commas to specify which categories should be included."
+msgstr ""
+
+#: includes/functions-utils.php:426
+#: includes/functions-utils.php:434
+#: includes/functions-utils.php:442
+#: includes/functions-utils.php:450
+#: includes/functions-utils.php:458
+#: includes/functions-utils.php:466
+#: includes/functions-utils.php:474
+#: includes/functions-utils.php:482
+#: includes/functions-utils.php:490
+#: includes/functions-utils.php:498
+msgid "Example: 1,2,3"
+msgstr ""
+
+#: includes/functions-utils.php:431
+msgid "Categories to Exclude from Distribution"
+msgstr ""
+
+#: includes/functions-utils.php:432
+msgid "If left blank, all categories will be included for distribution. Use category IDs separated by commas to specify which categories should be excluded."
+msgstr ""
+
+#: includes/functions-utils.php:439
+msgid "Tags to Include in Distribution"
+msgstr ""
+
+#: includes/functions-utils.php:440
+msgid "If left blank, all tags will be included for distribution. Use tag IDs separated by commas to specify which tags should be included."
+msgstr ""
+
+#: includes/functions-utils.php:447
+msgid "Tags to Exclude from Distribution"
+msgstr ""
+
+#: includes/functions-utils.php:448
+msgid "If left blank, all tags will be included for distribution. Use tag IDs separated by commas to specify which tags should be excluded."
+msgstr ""
+
+#: includes/functions-utils.php:455
+msgid "Tags to exclude for Gunosy distribution only"
+msgstr ""
+
+#: includes/functions-utils.php:456
+msgid "Enter the IDs of tags to be excluded from Gunosy distribution only, separated by commas."
+msgstr ""
+
+#: includes/functions-utils.php:463
+msgid "Tags to exclude for News Lite distribution only"
+msgstr ""
+
+#: includes/functions-utils.php:464
+msgid "Enter the IDs of tags to be excluded from News Lite distribution only, separated by commas."
+msgstr ""
+
+#: includes/functions-utils.php:471
+msgid "Tags to exclude for au Service Today distribution only"
+msgstr ""
+
+#: includes/functions-utils.php:472
+msgid "Enter the IDs of tags to be excluded from au Service Today distribution only, separated by commas."
+msgstr ""
+
+#: includes/functions-utils.php:479
+msgid "Tags to Exclude from Related Links"
+msgstr ""
+
+#: includes/functions-utils.php:480
+msgid "If no setting is configured, posts with all tags are eligible as related links. If you want to exclude posts with specific tags from related links, specify the IDs of the tags to exclude, separated by commas, using the tag information below."
+msgstr ""
+
+#: includes/functions-utils.php:487
+msgid "Authors to Include in Distribution"
+msgstr ""
+
+#: includes/functions-utils.php:488
+msgid "Specify author IDs separated by commas to include posts from specific authors in the distribution. If left blank, all authors are included."
+msgstr ""
+
+#: includes/functions-utils.php:495
+msgid "Authors to Exclude from Distribution"
+msgstr ""
+
+#: includes/functions-utils.php:496
+msgid "Specify author IDs separated by commas to exclude posts from specific authors in the distribution. If left blank, all authors are included."
+msgstr ""
+
+#: includes/functions-utils.php:503
+msgid "Posts to Exclude from Distribution"
+msgstr ""
+
+#: includes/functions-utils.php:504
+msgid "Specify post IDs separated by commas to exclude specific posts from distribution. Example: 1,2,3"
+msgstr ""
+
+#: includes/functions-utils.php:506
+msgid "Even if a post is excluded from distribution, it will not be removed from the distribution service. To remove a post from the service, set it to draft or private and wait for the service to process the removal."
+msgstr ""
+
+#: includes/functions-utils.php:511
+msgid "Feed Crawl Frequency"
+msgstr ""
+
+#: includes/functions-utils.php:512
+msgid "This defines the maximum delay before edits or deletions of published content are reflected on the distribution side. For breaking news or time-sensitive updates, a shorter interval is recommended, though it may increase server load. Specify the value in minutes.If left blank, the default value of "
+msgstr ""
+
+#: includes/functions-utils.php:513
+msgid " minutes will be used."
+msgstr ""
+
+#: includes/functions-utils.php:515
+msgid "minutes"
+msgstr ""
+
+#: includes/functions-utils.php:521
+msgid "Maximum number of related links"
+msgstr ""
+
+#: includes/functions-utils.php:522
+msgid "Specify the maximum number of related article links per article (0-2). If not specified, up to 2 links will be output by default."
+msgstr ""
+
+#: includes/functions-utils.php:531
+msgid "Include latest posts in external links"
+msgstr ""
+
+#: includes/functions-utils.php:532
+msgid "If a number is specified, that many latest posts will be output, regardless of category or tag."
+msgstr ""
+
+#: includes/functions-utils.php:541
+msgid "Related Link Output Method"
+msgstr ""
+
+#: includes/functions-utils.php:542
+msgid "By default, related links are generated from the same category in descending order of date. Checking this option will generate related links from the same tag instead. If posts are consistently tagged, this can increase relevance and click-through rates."
+msgstr ""
+
+#: includes/functions-utils.php:545
+msgid "Use same tag"
+msgstr ""
+
+#: includes/functions-utils.php:549
+msgid "Include Attached Images in Distribution"
+msgstr ""
+
+#: includes/functions-utils.php:550
+msgid "Check this option to include images attached to posts in the distribution. If you have the rights to display images on external distribution services, it is recommended to enable this option."
+msgstr ""
+
+#: includes/functions-utils.php:553
+#: includes/functions-utils.php:561
+#: includes/functions-utils.php:569
+msgid "Enable if applicable"
+msgstr ""
+
+#: includes/functions-utils.php:557
+msgid "Include Featured Image in Distribution"
+msgstr ""
+
+#: includes/functions-utils.php:558
+msgid "Check this option to include the featured image attached to posts in the distribution. If you have the rights to display images on external distribution services, it is recommended to enable this option."
+msgstr ""
+
+#: includes/functions-utils.php:565
+msgid "Display Featured Image at Beginning of Content"
+msgstr ""
+
+#: includes/functions-utils.php:566
+msgid "Check this option to place the featured image at the beginning of the content. Caption or source information will be automatically added."
+msgstr ""
+
+#: includes/functions-utils.php:573
+msgid "Hide credit under featured image"
+msgstr ""
+
+#: includes/functions-utils.php:574
+msgid "If checked, the credit will not be displayed under the featured image at the beginning of the content."
+msgstr ""
+
+#: includes/functions-utils.php:581
+msgid "Hide caption under featured image"
+msgstr ""
+
+#: includes/functions-utils.php:582
+msgid "If checked, the caption will not be displayed under the featured image at the beginning of the content."
+msgstr ""
+
+#: includes/functions-utils.php:589
+msgid "Image Caption"
+msgstr ""
+
+#: includes/functions-utils.php:590
+msgid "By default, the media caption text is used for the image description. If checked, the image title will be used instead."
+msgstr ""
+
+#: includes/functions-utils.php:593
+msgid "Use image title instead of caption"
+msgstr ""
+
+#: includes/functions-utils.php:597
+msgid "Deliver attached video media from the post"
+msgstr ""
+
+#: includes/functions-utils.php:598
+msgid "Check this box to enable delivery of video media associated with the post. It is recommended to check this if you have the rights to display videos on external distribution platforms."
+msgstr ""
+
+#: includes/functions-utils.php:601
+#: includes/functions-utils.php:956
+msgid "Enable if available"
+msgstr ""
+
+#: includes/functions-utils.php:605
+msgid "Do not output oa:imgAuthor"
+msgstr ""
+
+#: includes/functions-utils.php:606
+msgid "Check this option to suppress the oa:imgAuthor tag in each item."
+msgstr ""
+
+#: includes/functions-utils.php:612
+msgid "Prevent duplicate image captions"
+msgstr ""
+
+#: includes/functions-utils.php:613
+msgid "When checked, data-caption is prioritized and duplicate caption text is suppressed."
+msgstr ""
+
+#: includes/functions-utils.php:620
+msgid "Custom Field Name for Author Display"
+msgstr ""
+
+#: includes/functions-utils.php:621
+msgid "If a custom field is used to display the author in the post, enter its name here. The feed will use this value instead of the default post author."
+msgstr ""
+
+#: includes/functions-utils.php:622
+msgid "If left blank, \"This Site Name\" will be displayed."
+msgstr ""
+
+#: includes/functions-utils.php:623
+msgid "If \"This Site Name\" is also blank, the post author name will be displayed."
+msgstr ""
+
+#: includes/functions-utils.php:628
+msgid "Custom Field Name for Image Source URL"
+msgstr ""
+
+#: includes/functions-utils.php:629
+msgid "If \"Include Featured Image in Distribution\" is checked, you also need to specify the image source URL. If you have a custom field in the post editor that contains the image source URL, enter its name here. If left blank or if the custom field does not contain source information, the name of the distribution source will be used instead."
+msgstr ""
+
+#: includes/functions-utils.php:636
+msgid "Custom field name to append at the end of the post content"
+msgstr ""
+
+#: includes/functions-utils.php:637
+msgid "If you want to append custom information (such as “Author bio”) at the end of the post content, enter the custom field name here."
+msgstr ""
+
+#: includes/functions-utils.php:644
+msgid "Remove &lt;a&gt; Links"
+msgstr ""
+
+#: includes/functions-utils.php:645
+msgid "If checked, &lt;a&gt; tags in the content will be converted to plain text."
+msgstr ""
+
+#: includes/functions-utils.php:648
+#: includes/functions-utils.php:656
+#: includes/functions-utils.php:664
+#: includes/functions-utils.php:680
+msgid "Remove"
+msgstr ""
+
+#: includes/functions-utils.php:652
+msgid "Remove &lt;a&gt; tags"
+msgstr ""
+
+#: includes/functions-utils.php:653
+msgid "When checked, &lt;a&gt; start and end tags, along with the anchor text, will be removed from the content."
+msgstr ""
+
+#: includes/functions-utils.php:660
+msgid "Remove &lt;table&gt; tags"
+msgstr ""
+
+#: includes/functions-utils.php:661
+msgid "When checked, &lt;table&gt; start and end tags, along with the anchor text, will be removed from the content."
+msgstr ""
+
+#: includes/functions-utils.php:668
+msgid "Output content as plain text"
+msgstr ""
+
+#: includes/functions-utils.php:669
+msgid "If checked, HTML tags in the content are stripped and only plain text is output in the RSS feed. Use this if the distribution target does not allow rich HTML."
+msgstr ""
+
+#: includes/functions-utils.php:672
+msgid "Enable"
+msgstr ""
+
+#: includes/functions-utils.php:676
+msgid "Remove shortcodes"
+msgstr ""
+
+#: includes/functions-utils.php:677
+msgid "If checked, shortcodes in the post are not executed and will be removed from the content."
+msgstr ""
+
+#: includes/functions-utils.php:684
+msgid "Specific Strings to Remove from Distributed Articles"
+msgstr ""
+
+#: includes/functions-utils.php:685
+msgid "Normally, there is no need to configure this setting. If the distribution service requests the removal of certain strings, you can enter them in this form to automatically remove them from the article before distribution. If there are multiple strings to remove, separate them with commas."
+msgstr ""
+
+#: includes/functions-utils.php:687
+msgid "* Example: ＞＞Read more here＜＜, Previous page"
+msgstr ""
+
+#: includes/functions-utils.php:692
+msgid "Specific Regular Expressions to Remove from Distributed Articles"
+msgstr ""
+
+#: includes/functions-utils.php:693
+msgid "In most cases, there is no need to set anything here. If a distribution service requests removal of specific content, you can register the corresponding regular expression in this field, and it will be removed from the articles before distribution. If multiple regular expressions are needed, separate them with commas."
+msgstr ""
+
+#: includes/functions-utils.php:694
+msgid "* If you are unsure about the correct regular expression, please contact Cuerda for assistance."
+msgstr ""
+
+#: includes/functions-utils.php:700
+msgid "Access Analytics Code"
+msgstr ""
+
+#: includes/functions-utils.php:701
+#: includes/functions-utils.php:707
+#: includes/functions-utils.php:713
+msgid "You can use up to one analytics tag, such as Google Analytics."
+msgstr ""
+
+#: includes/functions-utils.php:706
+msgid "Access Analytics Code for \"Gunosy\""
+msgstr ""
+
+#: includes/functions-utils.php:712
+msgid "Access Analytics Code for \"au Service Today\""
+msgstr ""
+
+#: includes/functions-utils.php:718
+msgid "Automatic Distribution of Standard Area Codes"
+msgstr ""
+
+#: includes/functions-utils.php:719
+msgid "It is recommended to enable this option. Information indicating prefectures and municipalities can be automatically distributed. Even if there is no operation to add tags for the 47 prefecture names, the content of the post body will be analyzed and automatically assigned, which may increase impressions on the distribution platform."
+msgstr ""
+
+#: includes/functions-utils.php:720
+msgid "Example: If the phrase \"Shōdoshima Town, Shōzu District\" appears in the body, the following information will be automatically output: prefecture = 37 (Kagawa Prefecture), city = 37324 (Shōdoshima Town, Shōzu District)."
+msgstr ""
+
+#: includes/functions-utils.php:722
+msgid "Distribute if possible"
+msgstr ""
+
+#: includes/functions-utils.php:726
+msgid "Copyright of the Resource Provider"
+msgstr ""
+
+#: includes/functions-utils.php:727
+msgid "If not specified, copyright will not be output."
+msgstr ""
+
+#: includes/functions-utils.php:742
+msgid "Wide Logo Image URL for the Site"
+msgstr ""
+
+#: includes/functions-utils.php:743
+msgid "Specify the logo image to be fixed at the top of the Gunosy page. The required image size is 44px in height, and the recommended width is between 100 and 550px."
+msgstr ""
+
+#: includes/functions-utils.php:750
+msgid "Dark Mode Compatible Logo Image URL"
+msgstr ""
+
+#: includes/functions-utils.php:751
+msgid "Specify the site logo image compatible with dark mode to be fixed at the top of the SmartView page. For details on image files, please refer to <a href=\"https://publishers.smartnews.com/hc/ja/articles/360015778673\">Specifying Site Logos / SmartNews Publisher Support Site</a>."
+msgstr ""
+
+#: includes/functions-utils.php:758
+msgid "Automatically Display Alternative Ads"
+msgstr ""
+
+#: includes/functions-utils.php:759
+msgid "When checked, related article links will be displayed with higher priority than ads. Related article links are the latest articles in the same category as the currently displayed article."
+msgstr ""
+
+#: includes/functions-utils.php:762
+msgid "Prioritize related article links whenever possible"
+msgstr ""
+
+#: includes/functions-utils.php:766
+msgid "[Ad 1] Link URL"
+msgstr ""
+
+#: includes/functions-utils.php:767
+#: includes/functions-utils.php:799
+msgid "The article URL specified in \"link\" must belong to a domain managed by your company. For details on ad information, please refer to <a href=\"https://publishers.smartnews.com/hc/ja/articles/360021466473\">Inserting Sponsored Articles or In-house Ads Below Articles</a>."
+msgstr ""
+
+#: includes/functions-utils.php:774
+msgid "[Ad 1] Article Title"
+msgstr ""
+
+#: includes/functions-utils.php:775
+#: includes/functions-utils.php:791
+#: includes/functions-utils.php:807
+#: includes/functions-utils.php:823
+msgid "For details on ad information, please refer to <a href=\"https://publishers.smartnews.com/hc/ja/articles/360021466473\">Inserting Sponsored Articles or In-house Ads Below Articles</a>."
+msgstr ""
+
+#: includes/functions-utils.php:782
+msgid "[Ad 1] Thumbnail Image URL"
+msgstr ""
+
+#: includes/functions-utils.php:783
+#: includes/functions-utils.php:815
+msgid "*Not required<br>Recommended aspect ratio: 4:3, Recommended size: 320 x 240 px"
+msgstr ""
+
+#: includes/functions-utils.php:790
+msgid "[Ad 1] Advertiser Name"
+msgstr ""
+
+#: includes/functions-utils.php:798
+msgid "[Ad 2] Link URL"
+msgstr ""
+
+#: includes/functions-utils.php:806
+msgid "[Ad 2] Article Title"
+msgstr ""
+
+#: includes/functions-utils.php:814
+msgid "[Ad 2] Thumbnail Image URL"
+msgstr ""
+
+#: includes/functions-utils.php:822
+msgid "[Ad 2] Advertiser Name"
+msgstr ""
+
+#: includes/functions-utils.php:830
+msgid "Convert <table> Tags to Inline Elements"
+msgstr ""
+
+#: includes/functions-utils.php:831
+msgid "If checked, each row within &lt;table&gt; tags in the content will be converted into a single inline row."
+msgstr ""
+
+#: includes/functions-utils.php:834
+msgid "Enable Inline Conversion"
+msgstr ""
+
+#: includes/functions-utils.php:838
+msgid "Column Separator"
+msgstr ""
+
+#: includes/functions-utils.php:839
+msgid "Specify the delimiter used to separate columns when converting &lt;table&gt; tags into inline elements. Example: (\":\" or \"|\" etc.)"
+msgstr ""
+
+#: includes/functions-utils.php:846
+msgid "Alternative Image URL"
+msgstr ""
+
+#: includes/functions-utils.php:847
+msgid "Specify the URL of an alternative image to be displayed in the article list on the distribution platform if no image is associated with the post. (Minimum size: 200×200px, Recommended: 400px or larger)"
+msgstr ""
+
+#: includes/functions-utils.php:854
+msgid "Yahoo! News Article Type"
+msgstr ""
+
+#: includes/functions-utils.php:855
+msgid "If you are unsure about the article type, please check with the distribution service."
+msgstr ""
+
+#: includes/functions-utils.php:858
+msgid "Contracted as Text News"
+msgstr ""
+
+#: includes/functions-utils.php:859
+msgid "Contracted as Magazine News"
+msgstr ""
+
+#: includes/functions-utils.php:863
+msgid "Output article summary"
+msgstr ""
+
+#: includes/functions-utils.php:864
+msgid "If checked, a summary will be output in the Summary element for paid article submissions to Yahoo! News."
+msgstr ""
+
+#: includes/functions-utils.php:867
+msgid "Output"
+msgstr ""
+
+#: includes/functions-utils.php:871
+msgid "Upload to FTP Server"
+msgstr ""
+
+#: includes/functions-utils.php:872
+msgid "If checked, articles and photos will be uploaded to the FTP server configured below."
+msgstr ""
+
+#: includes/functions-utils.php:875
+msgid "Enable FTP Upload"
+msgstr ""
+
+#: includes/functions-utils.php:879
+msgid "FTP Hostname"
+msgstr ""
+
+#: includes/functions-utils.php:880
+#: includes/functions-utils.php:889
+#: includes/functions-utils.php:897
+#: includes/functions-utils.php:905
+#: includes/functions-utils.php:913
+msgid "Please check with your distribution provider."
+msgstr ""
+
+#: includes/functions-utils.php:882
+msgid "* Example: v2ftp.castle.yahoofs.jp"
+msgstr ""
+
+#: includes/functions-utils.php:885
+msgid "e.g., v2ftp.castle.yahoofs.jp"
+msgstr ""
+
+#: includes/functions-utils.php:888
+msgid "FTP Username"
+msgstr ""
+
+#: includes/functions-utils.php:896
+msgid "FTP Password"
+msgstr ""
+
+#: includes/functions-utils.php:904
+msgid "FTP Remote Directory"
+msgstr ""
+
+#: includes/functions-utils.php:907
+msgid "* Example setting (do not include a leading slash) → feed"
+msgstr ""
+
+#: includes/functions-utils.php:912
+msgid "Yahoo! News Media Code"
+msgstr ""
+
+#: includes/functions-utils.php:920
+msgid "Deliver Related Photo Link"
+msgstr ""
+
+#: includes/functions-utils.php:921
+msgid "If checked, a partner link labeled \"Related Photo Link\" related to the article can be delivered. The title and destination URL for the link are specified via custom fields."
+msgstr ""
+
+#: includes/functions-utils.php:924
+#: includes/functions-utils.php:932
+msgid "Deliver if possible"
+msgstr ""
+
+#: includes/functions-utils.php:928
+msgid "Use Linked Image Destination as Related Photo Link"
+msgstr ""
+
+#: includes/functions-utils.php:929
+msgid "Even if the custom fields for the \"Related Photo Link\" title and destination URL are not set, if an <img> tag in the post is wrapped in an <a> link to a photo page, the link URL will be used as the destination of the \"Related Photo Link\"."
+msgstr ""
+
+#: includes/functions-utils.php:936
+msgid "Custom Field for Related Photo Link Title"
+msgstr ""
+
+#: includes/functions-utils.php:937
+msgid "This will be prioritized if a custom field for the related photo link is set in the post.<br>Example: Related photo link text"
+msgstr ""
+
+#: includes/functions-utils.php:944
+msgid "Custom Field for Related Photo Link URL"
+msgstr ""
+
+#: includes/functions-utils.php:945
+msgid "This will be prioritized if a custom field for the related photo link is set in the post.<br>Example: URL of the related photo page"
+msgstr ""
+
+#: includes/functions-utils.php:952
+msgid "Use custom fields in posts as related links"
+msgstr ""
+
+#: includes/functions-utils.php:953
+msgid "Normally, related links are generated automatically. When this is checked, related links specified in the post’s custom fields will be prioritized."
+msgstr ""
+
+#: includes/functions-utils.php:960
+msgid "Custom field names for related link titles"
+msgstr ""
+
+#: includes/functions-utils.php:961
+msgid "If \"Use custom fields in posts as related links\" is checked, enter the custom field names that store the title and URL of each related link."
+msgstr ""
+
+#: includes/functions-utils.php:968
+msgid "Title of link 1"
+msgstr ""
+
+#: includes/functions-utils.php:984
+msgid "Title of link 2"
+msgstr ""
+
+#: includes/functions-utils.php:1000
+msgid "Title of link 3"
+msgstr ""
+
+#: includes/functions-utils.php:1016
+msgid "Title of link 4"
+msgstr ""
+
+#: includes/functions-utils.php:1032
+msgid "Title of link 5"
+msgstr ""
+
+#: includes/functions-utils.php:1048
+msgid "Basic Authentication Username"
+msgstr ""
+
+#: includes/functions-utils.php:1049
+msgid "This setting is usually not required. If Basic Authentication is enabled in a development or testing environment, enter the username."
+msgstr ""
+
+#: includes/functions-utils.php:1056
+msgid "Basic Authentication Password"
+msgstr ""
+
+#: includes/functions-utils.php:1057
+msgid "This setting is usually not required. If Basic Authentication is enabled in a development or testing environment, enter the password."
+msgstr ""
+
+#: includes/functions-utils.php:1065
+msgid "Specify the maximum number of related links per article (0-5). Yahoo! News regulations allow up to 5 links, so if not specified, up to 5 links will be output by default."
+msgstr ""
+
+#: includes/functions-utils.php:1067
+msgid "If \"Include Featured Image in Distribution\" is enabled, you need to specify the image credit information."
+msgstr ""
+
+#: includes/functions-utils.php:1068
+msgid "Enter the name of the custom field used for credit information. If left blank, \"This Site Name\" will be displayed."
+msgstr ""
+
+#: includes/functions-utils.php:1072
+msgid "Specify the maximum number of related links per article (0-5). Yahoo! JAPAN Timeline regulations allow up to 5 links, so if not specified, up to 5 links will be output by default."
+msgstr ""
+
+#: includes/functions-utils.php:1077
+msgid "Specify the maximum number of related links per article (0-5). dmenu News regulations allow up to 3 links, but goo News allows up to 5 links, so if not specified, up to 5 links will be output by default."
+msgstr ""
+
+#: includes/functions-utils.php:1084
+msgid "Specify the maximum number of related links per article (0-3). docomo media regulations allow up to 3 links, so if not specified, up to 3 links will be output by default."
+msgstr ""
+
+#: includes/functions-utils.php:1091
+msgid "Specify the maximum number of related links per article (0-5). If not specified, up to 5 links will be output by default."
+msgstr ""
+
+#: includes/functions-utils.php:1094
+msgid "It is recommended to enable this option. Area and prefecture information can be automatically distributed. Even if there is no operation to add tags for the 47 prefecture names, the content of the post body will be analyzed and automatically assigned."
+msgstr ""
+
+#: includes/functions-utils.php:1099
+msgid "Maximum number of alternative related article links"
+msgstr ""
+
+#: includes/functions-utils.php:1100
+msgid "Specify the maximum number of alternative related article links per article (0-2). If not specified, up to 2 links will be output by default."
+msgstr ""
+
+#: includes/functions-utils.php:1102
+msgid "Access Analytics Code for \"SmartView\" Articles"
+msgstr ""
+
+#: includes/functions-utils.php:1103
+msgid "Site Logo Image URL (Required)"
+msgstr ""
+
+#: includes/functions-utils.php:1104
+msgid "Specify the site logo image to be fixed at the top of the SmartView page. For details on image files, please refer to <a href=\"https://publishers.smartnews.com/hc/ja/articles/360015778673\">Specifying Site Logos / SmartNews Publisher Support Site</a>."
+msgstr ""
+
+#: includes/functions-utils.php:1109
+#: includes/functions-utils.php:1127
+#: includes/functions-utils.php:1132
+#: includes/functions-utils.php:1141
+msgid "Specify the maximum number of related article links per article (0-3). If not specified, up to 3 links will be output by default."
+msgstr ""
+
+#: includes/functions-utils.php:1111
+msgid "Access Analytics Code for \"NewsPass\" Articles"
+msgstr ""
+
+#: includes/functions-utils.php:1112
+msgid "Square Logo Image URL for the Site (Required)"
+msgstr ""
+
+#: includes/functions-utils.php:1113
+msgid "Specify the site logo image to be fixed at the top of the Gunosy page. The recommended image size is 120×120px or larger."
+msgstr ""
+
+#: includes/functions-utils.php:1118
+msgid "Maximum number of external link information"
+msgstr ""
+
+#: includes/functions-utils.php:1119
+msgid "Specify the maximum number of external link information per article (0-5). LINE NEWS regulations allow up to 5 links, so if not specified, up to 5 links will be output by default."
+msgstr ""
+
+#: includes/functions-utils.php:1121
+#: includes/functions-utils.php:1143
+msgid "Custom Field Name for Image Source Information"
+msgstr ""
+
+#: includes/functions-utils.php:1122
+msgid "If \"Include Attached Images in Distribution\" is enabled, you can also define image source information."
+msgstr ""
+
+#: includes/functions-utils.php:1123
+#: includes/functions-utils.php:1145
+msgid "Enter the name of the custom field used for source information. If left blank, \"This Site Name\" will be displayed."
+msgstr ""
+
+#: includes/functions-utils.php:1144
+msgid "If \"Include Featured Image in Distribution\" is enabled, you need to specify the image source information."
+msgstr ""
+
+#: includes/functions-utils.php:1178
+msgid "RSS2.0"
+msgstr ""
+
+#: includes/functions-utils.php:1181
+msgid "Yahoo! News (JAPAN)"
+msgstr ""
+
+#: includes/functions-utils.php:1184
+msgid "Yahoo!JAPAN Timeline (JAPAN)"
+msgstr ""
+
+#: includes/functions-utils.php:1187
+msgid "Smart News (JAPAN)"
+msgstr ""
+
+#: includes/functions-utils.php:1190
+msgid "Gnossy (JAPAN)"
+msgstr ""
+
+#: includes/functions-utils.php:1193
+msgid "LINE NEWS (JAPAN)"
+msgstr ""
+
+#: includes/functions-utils.php:1196
+msgid "dmenu News (JAPAN)"
+msgstr ""
+
+#: includes/functions-utils.php:1199
+msgid "docomo media (JAPAN)"
+msgstr ""
+
+#: includes/functions-utils.php:1202
+msgid "SPORTS BULL (JAPAN)"
+msgstr ""
+
+#: includes/functions-utils.php:1205
+msgid "Live Door News (JAPAN)"
+msgstr ""
+
+#: includes/functions-utils.php:1208
+msgid "Infoseek News (JAPAN)"
+msgstr ""
+
+#: includes/functions-utils.php:1211
+msgid "antenna* (JAPAN)"
+msgstr ""
+
+#: includes/functions-utils.php:1214
+msgid "TRILL (JAPAN)"
+msgstr ""
+
+#: includes/functions-utils.php:1226
+#: includes/functions-utils.php:1270
+msgid "Politics"
+msgstr ""
+
+#: includes/functions-utils.php:1227
+#: includes/functions-utils.php:1272
+msgid "Society"
+msgstr ""
+
+#: includes/functions-utils.php:1228
+msgid "People"
+msgstr ""
+
+#: includes/functions-utils.php:1229
+msgid "Business (All)"
+msgstr ""
+
+#: includes/functions-utils.php:1230
+msgid "Market"
+msgstr ""
+
+#: includes/functions-utils.php:1231
+msgid "Stocks"
+msgstr ""
+
+#: includes/functions-utils.php:1232
+msgid "Industry"
+msgstr ""
+
+#: includes/functions-utils.php:1233
+#: includes/functions-utils.php:1276
+msgid "Entertainment"
+msgstr ""
+
+#: includes/functions-utils.php:1234
+msgid "Music"
+msgstr ""
+
+#: includes/functions-utils.php:1235
+msgid "Movies"
+msgstr ""
+
+#: includes/functions-utils.php:1236
+msgid "Games"
+msgstr ""
+
+#: includes/functions-utils.php:1237
+msgid "Asian Entertainment"
+msgstr ""
+
+#: includes/functions-utils.php:1238
+msgid "Sports (All)"
+msgstr ""
+
+#: includes/functions-utils.php:1239
+#: includes/functions-utils.php:1330
+msgid "Baseball"
+msgstr ""
+
+#: includes/functions-utils.php:1240
+#: includes/functions-utils.php:1323
+msgid "Soccer"
+msgstr ""
+
+#: includes/functions-utils.php:1241
+#: includes/functions-utils.php:1324
+msgid "Motorsports"
+msgstr ""
+
+#: includes/functions-utils.php:1242
+msgid "Horse Racing"
+msgstr ""
+
+#: includes/functions-utils.php:1243
+#: includes/functions-utils.php:1336
+msgid "Golf"
+msgstr ""
+
+#: includes/functions-utils.php:1244
+msgid "Fighting Sports"
+msgstr ""
+
+#: includes/functions-utils.php:1245
+msgid "Science & IT"
+msgstr ""
+
+#: includes/functions-utils.php:1246
+msgid "Tech"
+msgstr ""
+
+#: includes/functions-utils.php:1247
+msgid "Product"
+msgstr ""
+
+#: includes/functions-utils.php:1248
+#: includes/functions-utils.php:1273
+msgid "International"
+msgstr ""
+
+#: includes/functions-utils.php:1249
+msgid "China & Taiwan"
+msgstr ""
+
+#: includes/functions-utils.php:1250
+msgid "Korea & North Korea"
+msgstr ""
+
+#: includes/functions-utils.php:1251
+msgid "Asia & Oceania"
+msgstr ""
+
+#: includes/functions-utils.php:1252
+msgid "North America"
+msgstr ""
+
+#: includes/functions-utils.php:1253
+msgid "South America"
+msgstr ""
+
+#: includes/functions-utils.php:1254
+msgid "Europe"
+msgstr ""
+
+#: includes/functions-utils.php:1255
+msgid "Middle East & Africa"
+msgstr ""
+
+#: includes/functions-utils.php:1256
+msgid "Life"
+msgstr ""
+
+#: includes/functions-utils.php:1257
+msgid "Health"
+msgstr ""
+
+#: includes/functions-utils.php:1258
+msgid "Environment"
+msgstr ""
+
+#: includes/functions-utils.php:1259
+msgid "Culture & Arts"
+msgstr ""
+
+#: includes/functions-utils.php:1271
+msgid "Economy"
+msgstr ""
+
+#: includes/functions-utils.php:1274
+msgid "Technology"
+msgstr ""
+
+#: includes/functions-utils.php:1275
+msgid "Sports"
+msgstr ""
+
+#: includes/functions-utils.php:1277
+msgid "Column"
+msgstr ""
+
+#: includes/functions-utils.php:1278
+msgid "Gourmet"
+msgstr ""
+
+#: includes/functions-utils.php:1279
+msgid "Interesting (Gunosy) / Trending (NewsPass)"
+msgstr ""
+
+#: includes/functions-utils.php:1290
+msgid "Climbing"
+msgstr ""
+
+#: includes/functions-utils.php:1291
+msgid "Rugby"
+msgstr ""
+
+#: includes/functions-utils.php:1292
+msgid "UNIVAS"
+msgstr ""
+
+#: includes/functions-utils.php:1293
+msgid "e-Sports"
+msgstr ""
+
+#: includes/functions-utils.php:1294
+msgid "Trending Posts"
+msgstr ""
+
+#: includes/functions-utils.php:1295
+msgid "Virtual Haruko Volleyball"
+msgstr ""
+
+#: includes/functions-utils.php:1296
+msgid "Lifestyle"
+msgstr ""
+
+#: includes/functions-utils.php:1297
+msgid "Sports Business"
+msgstr ""
+
+#: includes/functions-utils.php:1298
+msgid "Swimming"
+msgstr ""
+
+#: includes/functions-utils.php:1299
+msgid "Dance"
+msgstr ""
+
+#: includes/functions-utils.php:1300
+msgid "Other Sports"
+msgstr ""
+
+#: includes/functions-utils.php:1301
+msgid "BASEBALL GATE"
+msgstr ""
+
+#: includes/functions-utils.php:1302
+msgid "High School Girls Soccer"
+msgstr ""
+
+#: includes/functions-utils.php:1303
+msgid "J SPORTS"
+msgstr ""
+
+#: includes/functions-utils.php:1304
+msgid "Inter-High TV"
+msgstr ""
+
+#: includes/functions-utils.php:1305
+msgid "DAZN"
+msgstr ""
+
+#: includes/functions-utils.php:1306
+msgid "COLLEGE ATHLETE TV"
+msgstr ""
+
+#: includes/functions-utils.php:1307
+msgid "Athletics"
+msgstr ""
+
+#: includes/functions-utils.php:1308
+msgid "Table Tennis"
+msgstr ""
+
+#: includes/functions-utils.php:1309
+msgid "Menicon Cup"
+msgstr ""
+
+#: includes/functions-utils.php:1310
+msgid "Volleyball"
+msgstr ""
+
+#: includes/functions-utils.php:1311
+msgid "Haruko Yell"
+msgstr ""
+
+#: includes/functions-utils.php:1312
+msgid "Sailing"
+msgstr ""
+
+#: includes/functions-utils.php:1313
+msgid "AFC Asian Cup"
+msgstr ""
+
+#: includes/functions-utils.php:1314
+msgid "GOLF NETWORK"
+msgstr ""
+
+#: includes/functions-utils.php:1315
+msgid "Summary"
+msgstr ""
+
+#: includes/functions-utils.php:1316
+msgid "ASICS"
+msgstr ""
+
+#: includes/functions-utils.php:1317
+msgid "Extreme Sports"
+msgstr ""
+
+#: includes/functions-utils.php:1318
+msgid "Senbatsu LIVE!"
+msgstr ""
+
+#: includes/functions-utils.php:1319
+msgid "Tokyo Big6 Baseball"
+msgstr ""
+
+#: includes/functions-utils.php:1320
+msgid "Tohto University Baseball"
+msgstr ""
+
+#: includes/functions-utils.php:1321
+msgid "Winter Sports"
+msgstr ""
+
+#: includes/functions-utils.php:1322
+msgid "Tennis"
+msgstr ""
+
+#: includes/functions-utils.php:1325
+msgid "Virtual Koshien"
+msgstr ""
+
+#: includes/functions-utils.php:1326
+msgid "Basketball"
+msgstr ""
+
+#: includes/functions-utils.php:1327
+msgid "CRAZY ATHLETES"
+msgstr ""
+
+#: includes/functions-utils.php:1328
+msgid "BULL'S SHOW"
+msgstr ""
+
+#: includes/functions-utils.php:1329
+msgid "Samurai Blue"
+msgstr ""
+
+#: includes/functions-utils.php:1331
+msgid "Businessman Monsters"
+msgstr ""
+
+#: includes/functions-utils.php:1332
+msgid "Hockey"
+msgstr ""
+
+#: includes/functions-utils.php:1333
+msgid "Sumo & Martial Arts"
+msgstr ""
+
+#: includes/functions-utils.php:1334
+msgid "Parasports"
+msgstr ""
+
+#: includes/functions-utils.php:1335
+msgid "Sports Superpower"
+msgstr ""
+
+#: includes/functions-utils.php:1337
+msgid "CHEER"
+msgstr ""
+
+#: includes/functions-utils.php:1338
+msgid "ABEMA"
+msgstr ""
+
+#: includes/functions-utils.php:1358
+msgid " Open FTP result information for distribution destination"
+msgstr ""
+
+#: includes/functions-utils.php:1360
+msgid " Open RSS"
+msgstr ""
+
+#. translators: %s: option key name (e.g., cuerda_ynf_id)
+#: includes/rss/class-feed-generator-ynf.php:53
+#, php-format
+msgid "Please set the option \"%s\" (Yahoo! News Media ID) to preview YNF."
+msgstr ""
+
+#. translators: Heading of YNF result page. 日本語: 画面の先頭見出し
+#: includes/ynf/class-ynf-info-endpoint.php:39
+msgid "[Yahoo! News] Delivery Result"
+msgstr ""
+
+#. translators: %s: ISP code (e.g. ynf)
+#: includes/ynf/class-ynf-info-endpoint.php:63
+#, php-format
+msgid "License invalid for ISP: %s"
+msgstr ""
+
+#. translators: Shown when YNF FTP push is disabled. 日本語: 管理画面でFTP配信が無効のときの注意文
+#: includes/ynf/class-ynf-info-endpoint.php:137
+msgid "FTP delivery is disabled in settings."
+msgstr ""
+
+#. translators: Error when required connection fields are missing. 日本語: 接続必須項目が足りない場合
+#: includes/ynf/class-ynf-info-endpoint.php:151
+msgid "Missing connection settings (server/user/pass/remote)."
+msgstr ""
+
+#. translators: %d is secure flag (1). 日本語: secure=1(FTPS) のときの拡張チェック
+#: includes/ynf/class-ynf-info-endpoint.php:162
+#, php-format
+msgid "PHP FTP/SSL extension is not available (secure=%d)."
+msgstr ""
+
+#. translators: %d is secure flag (0). 日本語: secure=0(FTP) のときの拡張チェック
+#: includes/ynf/class-ynf-info-endpoint.php:171
+#, php-format
+msgid "PHP FTP extension is not available (secure=%d)."
+msgstr ""
+
+#. translators: 1: Secure connection flag (0=off, 1=on), 2: FTP port number.
+#: includes/ynf/class-ynf-info-endpoint.php:194
+#, php-format
+msgid "Failed to connect to the FTP server (secure=%1$d, port=%2$d)."
+msgstr ""
+
+#. translators: Shown when FTP login fails. 日本語: ログイン失敗時のメッセージ
+#: includes/ynf/class-ynf-info-endpoint.php:210
+msgid "Failed to log in to the FTP server (check username/password/encryption)."
+msgstr ""
+
+#. translators: %s: remote directory path. 日本語: 配信ディレクトリのタイトル
+#: includes/ynf/class-ynf-info-endpoint.php:222
+#, php-format
+msgid "▼ Feed directory %s — files"
+msgstr ""
+
+#. translators: %s: remote directory path for NG (failed). 日本語: 失敗ディレクトリのタイトル
+#: includes/ynf/class-ynf-info-endpoint.php:224
+#, php-format
+msgid "▼ Failed directory %s — files"
+msgstr ""
+
+#. translators: %s: remote directory path for DONE (success per date). 日本語: 成功ディレクトリのタイトル
+#: includes/ynf/class-ynf-info-endpoint.php:226
+#, php-format
+msgid "▼ Success directory %s — files"
+msgstr ""
+
+#. translators: Parameter hint appended after the done-list. 日本語: 日付指定の案内文
+#. translators: Parameter hint appended when done directory does not exist. 日本語: 日付指定の案内文
+#: includes/ynf/class-ynf-info-endpoint.php:242
+#: includes/ynf/class-ynf-info-endpoint.php:257
+msgid "&ynf_date=Ymd parameter is available."
+msgstr ""
+
+#. translators: %s: directory path. 日本語: ファイル一覧の取得に失敗
+#: includes/ynf/class-ynf-info-endpoint.php:251
+#: includes/ynf/class-ynf-info-endpoint.php:291
+#, php-format
+msgid "%s: failed to retrieve file list"
+msgstr ""
+
+#. translators: %s: directory path. 日本語: 成功ディレクトリが存在しない
+#: includes/ynf/class-ynf-info-endpoint.php:255
+#, php-format
+msgid "▼ Success directory %s does not exist yet."
+msgstr ""
+
+#. translators: %s: directory path. 日本語: ディレクトリの移動に失敗
+#: includes/ynf/class-ynf-info-endpoint.php:295
+#, php-format
+msgid "%s: failed to change directory"
+msgstr ""
+
+#. translators: Shown when functions-admin-debug.php is missing. 日本語: デバッグ関数が見つからない場合
+#: includes/ynf/class-ynf-info-endpoint.php:341
+msgid "(functions-admin-debug.php not found)"
+msgstr ""
+
+#. translators: Connection mode label. 日本語: 接続モードのラベル
+#: includes/ynf/class-ynf-info-endpoint.php:370
+msgid "FTPS"
+msgstr ""
+
+#. translators: Connection mode label. 日本語: 接続モードのラベル
+#: includes/ynf/class-ynf-info-endpoint.php:372
+msgid "FTP"
+msgstr ""
+
+#. translators: Section heading for option summary. 日本語: オプション設定状況の見出し
+#: includes/ynf/class-ynf-info-endpoint.php:377
+msgid "▼ Option summary (YNF)"
+msgstr ""
+
+#. translators: 1: PUT target summary (e.g. "xml=..., bytes=..."), 2: Secure flag (0/1), 3: Security mode label, 4: Port number, 5: Password length, 6: Decrypted flag (0/1).
+#: includes/ynf/class-ynf-info-endpoint.php:383
+#, php-format
+msgid "put=%1$s secure=%2$d (%3$s) port=%4$d passlen=%5$d decrypted=%6$d"
+msgstr ""
