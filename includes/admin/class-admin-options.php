@@ -353,6 +353,10 @@ class Cuerda_Feed_Admin_Options {
 		$saved_value = cuerda_sanitize_content_source( get_option( $option_name, 'post_content' ) );
 		$label       = $general_settings[ $option_suffix . '_default_label' ] ?? '';
 		$info1       = $general_settings[ $option_suffix . '_default_info1' ] ?? '';
+		$info2       = $general_settings[ $option_suffix . '_default_info2' ] ?? '';
+		$info3       = $general_settings[ $option_suffix . '_default_info3' ] ?? '';
+		$template_path_label = $general_settings[ $option_suffix . '_default_path_label' ] ?? '';
+		$template_path       = $general_settings[ $option_suffix . '_default_path' ] ?? '';
 		$options     = $general_settings[ $option_suffix . '_options' ] ?? array();
 
 		echo '<tr valign="top">';
@@ -376,7 +380,12 @@ class Cuerda_Feed_Admin_Options {
 			}
 			echo '</p>';
 		}
-		echo '</td><td class="info"><p>' . esc_html( $info1 ) . '</p></td></tr>';
+		echo '</td><td class="info">';
+		echo '<p>' . esc_html( $info1 ) . '</p>';
+		echo '<p>' . esc_html( $info2 ) . '</p>';
+		echo '<p>' . esc_html( $template_path_label ) . ' <code>' . esc_html( $template_path ) . '</code></p>';
+		echo '<p>' . esc_html( $info3 ) . '</p>';
+		echo '</td></tr>';
 	}
 
 	/**

@@ -642,7 +642,10 @@ function cuerda_get_general_settings( $code ) {
 		'cf_tailoutput_default_value'             => '',
 		'content_source_default_label'             => __( 'Content generation method', 'cuerda-feed-total' ),
 		'content_source_default_info1'             => __( 'Choose the source HTML used for the feed content body.', 'cuerda-feed-total' ),
-		'content_source_default_info2'             => '',
+		'content_source_default_info2'             => __( 'To use the theme RSS content template, create a directory named "cuerda-feed" in your active theme directory and place a file named "content.php" inside it.', 'cuerda-feed-total' ),
+		'content_source_default_info3'             => __( 'When a child theme is active, the template in the child theme takes precedence.', 'cuerda-feed-total' ),
+		'content_source_default_path_label'        => __( 'Template path:', 'cuerda-feed-total' ),
+		'content_source_default_path'              => __( '/wp-content/themes/your-theme-directory/cuerda-feed/content.php', 'cuerda-feed-total' ),
 		'content_source_options'                   => array(
 			'post_content'  => __( 'Use the WordPress post content', 'cuerda-feed-total' ),
 			'theme_template' => __( 'Use the theme RSS content template', 'cuerda-feed-total' ),

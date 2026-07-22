@@ -4,7 +4,7 @@ Contributors: cuerda
 Tags: rss, feed, media, cuerda, newsfeed
 Requires at least: 5.8
 Tested up to: 7.0
-Stable tag: 4.0.34
+Stable tag: 4.0.35
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Requires PHP: 7.4
@@ -165,6 +165,9 @@ The following free support is available by email or online meeting (Japanese onl
 3. Post edit screen – distribution control
 
 == Changelog ==
+
+= 4.0.35 =
+* Added setup instructions for the theme RSS content template to distribution settings.
 
 = 4.0.34 =
 * Fixed incorrect revision status handling when post-level distribution exclusions were changed through REST requests.

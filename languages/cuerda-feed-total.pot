@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Cuerda-Feed-total 4.0.34\n"
+"Project-Id-Version: Cuerda-Feed-total 4.0.35\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/cuerda-feed-total\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-07-22T08:23:06+00:00\n"
+"POT-Creation-Date: 2026-07-22T21:26:10+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cuerda-feed-total\n"
@@ -37,22 +37,6 @@ msgstr ""
 #. Author URI of the plugin
 #: cuerda-feed-total.php
 msgid "https://business.s317.com/"
-msgstr ""
-
-#: cuerda-feed-total.php:52
-msgid "Settings"
-msgstr ""
-
-#: cuerda-feed-total.php:82
-msgid "Cuerda-Feed-total is not installed correctly. Missing files:"
-msgstr ""
-
-#: cuerda-feed-total.php:105
-msgid "Cuerda_Loader class not found. Please verify includes/loader.php."
-msgstr ""
-
-#: cuerda-feed-total.php:124
-msgid "Initialization function cuerda_feed_total_init() not found in includes/init.php."
 msgstr ""
 
 #. translators: %s: Distribution (feed) name, e.g., "LINE NEWS".
@@ -145,32 +129,32 @@ msgstr ""
 msgid "ID="
 msgstr ""
 
-#: includes/admin/class-admin-options.php:368
+#: includes/admin/class-admin-options.php:372
 msgid "Using the child theme template."
 msgstr ""
 
-#: includes/admin/class-admin-options.php:369
+#: includes/admin/class-admin-options.php:373
 msgid "Using the parent theme template."
 msgstr ""
 
-#: includes/admin/class-admin-options.php:371
 #: includes/admin/class-admin-options.php:375
+#: includes/admin/class-admin-options.php:379
 msgid "Theme:"
 msgstr ""
 
-#: includes/admin/class-admin-options.php:372
+#: includes/admin/class-admin-options.php:376
 msgid "Path:"
 msgstr ""
 
-#: includes/admin/class-admin-options.php:374
+#: includes/admin/class-admin-options.php:378
 msgid "The template was not found; the WordPress post content will be used."
 msgstr ""
 
-#: includes/admin/class-admin-options.php:442
+#: includes/admin/class-admin-options.php:451
 msgid "Map Categories"
 msgstr ""
 
-#: includes/admin/class-admin-options.php:474
+#: includes/admin/class-admin-options.php:483
 msgid "Select Category"
 msgstr ""
 
@@ -701,7 +685,7 @@ msgid "Check this box to enable delivery of video media associated with the post
 msgstr ""
 
 #: includes/functions-utils.php:602
-#: includes/functions-utils.php:964
+#: includes/functions-utils.php:967
 msgid "Enable if available"
 msgstr ""
 
@@ -761,907 +745,923 @@ msgstr ""
 msgid "Choose the source HTML used for the feed content body."
 msgstr ""
 
+#: includes/functions-utils.php:645
+msgid "To use the theme RSS content template, create a directory named \"cuerda-feed\" in your active theme directory and place a file named \"content.php\" inside it."
+msgstr ""
+
+#: includes/functions-utils.php:646
+msgid "When a child theme is active, the template in the child theme takes precedence."
+msgstr ""
+
 #: includes/functions-utils.php:647
-msgid "Use the WordPress post content"
+msgid "Template path:"
 msgstr ""
 
 #: includes/functions-utils.php:648
+msgid "/wp-content/themes/your-theme-directory/cuerda-feed/content.php"
+msgstr ""
+
+#: includes/functions-utils.php:650
+msgid "Use the WordPress post content"
+msgstr ""
+
+#: includes/functions-utils.php:651
 msgid "Use the theme RSS content template"
 msgstr ""
 
-#: includes/functions-utils.php:652
+#: includes/functions-utils.php:655
 msgid "Remove &lt;a&gt; Links"
 msgstr ""
 
-#: includes/functions-utils.php:653
+#: includes/functions-utils.php:656
 msgid "If checked, &lt;a&gt; tags in the content will be converted to plain text."
 msgstr ""
 
-#: includes/functions-utils.php:656
-#: includes/functions-utils.php:664
-#: includes/functions-utils.php:672
-#: includes/functions-utils.php:688
+#: includes/functions-utils.php:659
+#: includes/functions-utils.php:667
+#: includes/functions-utils.php:675
+#: includes/functions-utils.php:691
 msgid "Remove"
 msgstr ""
 
-#: includes/functions-utils.php:660
+#: includes/functions-utils.php:663
 msgid "Remove &lt;a&gt; tags"
 msgstr ""
 
-#: includes/functions-utils.php:661
+#: includes/functions-utils.php:664
 msgid "When checked, &lt;a&gt; start and end tags, along with the anchor text, will be removed from the content."
 msgstr ""
 
-#: includes/functions-utils.php:668
+#: includes/functions-utils.php:671
 msgid "Remove &lt;table&gt; tags"
 msgstr ""
 
-#: includes/functions-utils.php:669
+#: includes/functions-utils.php:672
 msgid "When checked, &lt;table&gt; start and end tags, along with the anchor text, will be removed from the content."
 msgstr ""
 
-#: includes/functions-utils.php:676
+#: includes/functions-utils.php:679
 msgid "Output content as plain text"
 msgstr ""
 
-#: includes/functions-utils.php:677
+#: includes/functions-utils.php:680
 msgid "If checked, HTML tags in the content are stripped and only plain text is output in the RSS feed. Use this if the distribution target does not allow rich HTML."
 msgstr ""
 
-#: includes/functions-utils.php:680
+#: includes/functions-utils.php:683
 msgid "Enable"
 msgstr ""
 
-#: includes/functions-utils.php:684
+#: includes/functions-utils.php:687
 msgid "Remove shortcodes"
 msgstr ""
 
-#: includes/functions-utils.php:685
+#: includes/functions-utils.php:688
 msgid "If checked, shortcodes in the post are not executed and will be removed from the content."
 msgstr ""
 
-#: includes/functions-utils.php:692
+#: includes/functions-utils.php:695
 msgid "Specific Strings to Remove from Distributed Articles"
 msgstr ""
 
-#: includes/functions-utils.php:693
+#: includes/functions-utils.php:696
 msgid "Normally, there is no need to configure this setting. If the distribution service requests the removal of certain strings, you can enter them in this form to automatically remove them from the article before distribution. If there are multiple strings to remove, separate them with commas."
 msgstr ""
 
-#: includes/functions-utils.php:695
+#: includes/functions-utils.php:698
 msgid "* Example: ＞＞Read more here＜＜, Previous page"
 msgstr ""
 
-#: includes/functions-utils.php:700
+#: includes/functions-utils.php:703
 msgid "Specific Regular Expressions to Remove from Distributed Articles"
 msgstr ""
 
-#: includes/functions-utils.php:701
+#: includes/functions-utils.php:704
 msgid "In most cases, there is no need to set anything here. If a distribution service requests removal of specific content, you can register the corresponding regular expression in this field, and it will be removed from the articles before distribution. If multiple regular expressions are needed, separate them with commas."
 msgstr ""
 
-#: includes/functions-utils.php:702
+#: includes/functions-utils.php:705
 msgid "* If you are unsure about the correct regular expression, please contact Cuerda for assistance."
 msgstr ""
 
-#: includes/functions-utils.php:708
+#: includes/functions-utils.php:711
 msgid "Access Analytics Code"
 msgstr ""
 
-#: includes/functions-utils.php:709
-#: includes/functions-utils.php:715
-#: includes/functions-utils.php:721
+#: includes/functions-utils.php:712
+#: includes/functions-utils.php:718
+#: includes/functions-utils.php:724
 msgid "You can use up to one analytics tag, such as Google Analytics."
 msgstr ""
 
-#: includes/functions-utils.php:714
+#: includes/functions-utils.php:717
 msgid "Access Analytics Code for \"Gunosy\""
 msgstr ""
 
-#: includes/functions-utils.php:720
+#: includes/functions-utils.php:723
 msgid "Access Analytics Code for \"au Service Today\""
 msgstr ""
 
-#: includes/functions-utils.php:726
+#: includes/functions-utils.php:729
 msgid "Automatic Distribution of Standard Area Codes"
 msgstr ""
 
-#: includes/functions-utils.php:727
+#: includes/functions-utils.php:730
 msgid "It is recommended to enable this option. Information indicating prefectures and municipalities can be automatically distributed. Even if there is no operation to add tags for the 47 prefecture names, the content of the post body will be analyzed and automatically assigned, which may increase impressions on the distribution platform."
 msgstr ""
 
-#: includes/functions-utils.php:728
+#: includes/functions-utils.php:731
 msgid "Example: If the phrase \"Shōdoshima Town, Shōzu District\" appears in the body, the following information will be automatically output: prefecture = 37 (Kagawa Prefecture), city = 37324 (Shōdoshima Town, Shōzu District)."
 msgstr ""
 
-#: includes/functions-utils.php:730
+#: includes/functions-utils.php:733
 msgid "Distribute if possible"
 msgstr ""
 
-#: includes/functions-utils.php:734
+#: includes/functions-utils.php:737
 msgid "Copyright of the Resource Provider"
 msgstr ""
 
-#: includes/functions-utils.php:735
+#: includes/functions-utils.php:738
 msgid "If not specified, copyright will not be output."
 msgstr ""
 
-#: includes/functions-utils.php:750
+#: includes/functions-utils.php:753
 msgid "Wide Logo Image URL for the Site"
 msgstr ""
 
-#: includes/functions-utils.php:751
+#: includes/functions-utils.php:754
 msgid "Specify the logo image to be fixed at the top of the Gunosy page. The required image size is 44px in height, and the recommended width is between 100 and 550px."
 msgstr ""
 
-#: includes/functions-utils.php:758
+#: includes/functions-utils.php:761
 msgid "Dark Mode Compatible Logo Image URL"
 msgstr ""
 
-#: includes/functions-utils.php:759
+#: includes/functions-utils.php:762
 msgid "Specify the site logo image compatible with dark mode to be fixed at the top of the SmartView page. For details on image files, please refer to <a href=\"https://publishers.smartnews.com/hc/ja/articles/360015778673\">Specifying Site Logos / SmartNews Publisher Support Site</a>."
 msgstr ""
 
-#: includes/functions-utils.php:766
+#: includes/functions-utils.php:769
 msgid "Automatically Display Alternative Ads"
 msgstr ""
 
-#: includes/functions-utils.php:767
+#: includes/functions-utils.php:770
 msgid "When checked, related article links will be displayed with higher priority than ads. Related article links are the latest articles in the same category as the currently displayed article."
 msgstr ""
 
-#: includes/functions-utils.php:770
+#: includes/functions-utils.php:773
 msgid "Prioritize related article links whenever possible"
 msgstr ""
 
-#: includes/functions-utils.php:774
+#: includes/functions-utils.php:777
 msgid "[Ad 1] Link URL"
 msgstr ""
 
-#: includes/functions-utils.php:775
-#: includes/functions-utils.php:807
+#: includes/functions-utils.php:778
+#: includes/functions-utils.php:810
 msgid "The article URL specified in \"link\" must belong to a domain managed by your company. For details on ad information, please refer to <a href=\"https://publishers.smartnews.com/hc/ja/articles/360021466473\">Inserting Sponsored Articles or In-house Ads Below Articles</a>."
 msgstr ""
 
-#: includes/functions-utils.php:782
+#: includes/functions-utils.php:785
 msgid "[Ad 1] Article Title"
 msgstr ""
 
-#: includes/functions-utils.php:783
-#: includes/functions-utils.php:799
-#: includes/functions-utils.php:815
-#: includes/functions-utils.php:831
+#: includes/functions-utils.php:786
+#: includes/functions-utils.php:802
+#: includes/functions-utils.php:818
+#: includes/functions-utils.php:834
 msgid "For details on ad information, please refer to <a href=\"https://publishers.smartnews.com/hc/ja/articles/360021466473\">Inserting Sponsored Articles or In-house Ads Below Articles</a>."
 msgstr ""
 
-#: includes/functions-utils.php:790
+#: includes/functions-utils.php:793
 msgid "[Ad 1] Thumbnail Image URL"
 msgstr ""
 
-#: includes/functions-utils.php:791
-#: includes/functions-utils.php:823
+#: includes/functions-utils.php:794
+#: includes/functions-utils.php:826
 msgid "*Not required<br>Recommended aspect ratio: 4:3, Recommended size: 320 x 240 px"
 msgstr ""
 
-#: includes/functions-utils.php:798
+#: includes/functions-utils.php:801
 msgid "[Ad 1] Advertiser Name"
 msgstr ""
 
-#: includes/functions-utils.php:806
+#: includes/functions-utils.php:809
 msgid "[Ad 2] Link URL"
 msgstr ""
 
-#: includes/functions-utils.php:814
+#: includes/functions-utils.php:817
 msgid "[Ad 2] Article Title"
 msgstr ""
 
-#: includes/functions-utils.php:822
+#: includes/functions-utils.php:825
 msgid "[Ad 2] Thumbnail Image URL"
 msgstr ""
 
-#: includes/functions-utils.php:830
+#: includes/functions-utils.php:833
 msgid "[Ad 2] Advertiser Name"
 msgstr ""
 
-#: includes/functions-utils.php:838
+#: includes/functions-utils.php:841
 msgid "Convert <table> Tags to Inline Elements"
 msgstr ""
 
-#: includes/functions-utils.php:839
+#: includes/functions-utils.php:842
 msgid "If checked, each row within &lt;table&gt; tags in the content will be converted into a single inline row."
 msgstr ""
 
-#: includes/functions-utils.php:842
+#: includes/functions-utils.php:845
 msgid "Enable Inline Conversion"
 msgstr ""
 
-#: includes/functions-utils.php:846
+#: includes/functions-utils.php:849
 msgid "Column Separator"
 msgstr ""
 
-#: includes/functions-utils.php:847
+#: includes/functions-utils.php:850
 msgid "Specify the delimiter used to separate columns when converting &lt;table&gt; tags into inline elements. Example: (\":\" or \"|\" etc.)"
 msgstr ""
 
-#: includes/functions-utils.php:854
+#: includes/functions-utils.php:857
 msgid "Alternative Image URL"
 msgstr ""
 
-#: includes/functions-utils.php:855
+#: includes/functions-utils.php:858
 msgid "Specify the URL of an alternative image to be displayed in the article list on the distribution platform if no image is associated with the post. (Minimum size: 200×200px, Recommended: 400px or larger)"
 msgstr ""
 
-#: includes/functions-utils.php:862
+#: includes/functions-utils.php:865
 msgid "Yahoo! News Article Type"
 msgstr ""
 
-#: includes/functions-utils.php:863
+#: includes/functions-utils.php:866
 msgid "If you are unsure about the article type, please check with the distribution service."
 msgstr ""
 
-#: includes/functions-utils.php:866
+#: includes/functions-utils.php:869
 msgid "Contracted as Text News"
 msgstr ""
 
-#: includes/functions-utils.php:867
+#: includes/functions-utils.php:870
 msgid "Contracted as Magazine News"
 msgstr ""
 
-#: includes/functions-utils.php:871
+#: includes/functions-utils.php:874
 msgid "Output article summary"
 msgstr ""
 
-#: includes/functions-utils.php:872
+#: includes/functions-utils.php:875
 msgid "If checked, a summary will be output in the Summary element for paid article submissions to Yahoo! News."
 msgstr ""
 
-#: includes/functions-utils.php:875
+#: includes/functions-utils.php:878
 msgid "Output"
 msgstr ""
 
-#: includes/functions-utils.php:879
+#: includes/functions-utils.php:882
 msgid "Upload to FTP Server"
 msgstr ""
 
-#: includes/functions-utils.php:880
+#: includes/functions-utils.php:883
 msgid "If checked, articles and photos will be uploaded to the FTP server configured below."
 msgstr ""
 
-#: includes/functions-utils.php:883
+#: includes/functions-utils.php:886
 msgid "Enable FTP Upload"
 msgstr ""
 
-#: includes/functions-utils.php:887
+#: includes/functions-utils.php:890
 msgid "FTP Hostname"
 msgstr ""
 
-#: includes/functions-utils.php:888
-#: includes/functions-utils.php:897
-#: includes/functions-utils.php:905
-#: includes/functions-utils.php:913
-#: includes/functions-utils.php:921
+#: includes/functions-utils.php:891
+#: includes/functions-utils.php:900
+#: includes/functions-utils.php:908
+#: includes/functions-utils.php:916
+#: includes/functions-utils.php:924
 msgid "Please check with your distribution provider."
 msgstr ""
 
-#: includes/functions-utils.php:890
+#: includes/functions-utils.php:893
 msgid "* Example: v2ftp.castle.yahoofs.jp"
 msgstr ""
 
-#: includes/functions-utils.php:893
+#: includes/functions-utils.php:896
 msgid "e.g., v2ftp.castle.yahoofs.jp"
 msgstr ""
 
-#: includes/functions-utils.php:896
+#: includes/functions-utils.php:899
 msgid "FTP Username"
 msgstr ""
 
-#: includes/functions-utils.php:904
+#: includes/functions-utils.php:907
 msgid "FTP Password"
 msgstr ""
 
-#: includes/functions-utils.php:912
+#: includes/functions-utils.php:915
 msgid "FTP Remote Directory"
 msgstr ""
 
-#: includes/functions-utils.php:915
+#: includes/functions-utils.php:918
 msgid "* Example setting (do not include a leading slash) → feed"
 msgstr ""
 
-#: includes/functions-utils.php:920
+#: includes/functions-utils.php:923
 msgid "Yahoo! News Media Code"
 msgstr ""
 
-#: includes/functions-utils.php:928
+#: includes/functions-utils.php:931
 msgid "Deliver Related Photo Link"
 msgstr ""
 
-#: includes/functions-utils.php:929
+#: includes/functions-utils.php:932
 msgid "If checked, a partner link labeled \"Related Photo Link\" related to the article can be delivered. The title and destination URL for the link are specified via custom fields."
 msgstr ""
 
-#: includes/functions-utils.php:932
-#: includes/functions-utils.php:940
+#: includes/functions-utils.php:935
+#: includes/functions-utils.php:943
 msgid "Deliver if possible"
 msgstr ""
 
-#: includes/functions-utils.php:936
+#: includes/functions-utils.php:939
 msgid "Use Linked Image Destination as Related Photo Link"
 msgstr ""
 
-#: includes/functions-utils.php:937
+#: includes/functions-utils.php:940
 msgid "Even if the custom fields for the \"Related Photo Link\" title and destination URL are not set, if an <img> tag in the post is wrapped in an <a> link to a photo page, the link URL will be used as the destination of the \"Related Photo Link\"."
 msgstr ""
 
-#: includes/functions-utils.php:944
+#: includes/functions-utils.php:947
 msgid "Custom Field for Related Photo Link Title"
 msgstr ""
 
-#: includes/functions-utils.php:945
+#: includes/functions-utils.php:948
 msgid "This will be prioritized if a custom field for the related photo link is set in the post.<br>Example: Related photo link text"
 msgstr ""
 
-#: includes/functions-utils.php:952
+#: includes/functions-utils.php:955
 msgid "Custom Field for Related Photo Link URL"
 msgstr ""
 
-#: includes/functions-utils.php:953
+#: includes/functions-utils.php:956
 msgid "This will be prioritized if a custom field for the related photo link is set in the post.<br>Example: URL of the related photo page"
 msgstr ""
 
-#: includes/functions-utils.php:960
+#: includes/functions-utils.php:963
 msgid "Use custom fields in posts as related links"
 msgstr ""
 
-#: includes/functions-utils.php:961
+#: includes/functions-utils.php:964
 msgid "Normally, related links are generated automatically. When this is checked, related links specified in the post’s custom fields will be prioritized."
 msgstr ""
 
-#: includes/functions-utils.php:968
+#: includes/functions-utils.php:971
 msgid "Custom field names for related link titles"
 msgstr ""
 
-#: includes/functions-utils.php:969
+#: includes/functions-utils.php:972
 msgid "If \"Use custom fields in posts as related links\" is checked, enter the custom field names that store the title and URL of each related link."
 msgstr ""
 
-#: includes/functions-utils.php:976
+#: includes/functions-utils.php:979
 msgid "Title of link 1"
 msgstr ""
 
-#: includes/functions-utils.php:992
+#: includes/functions-utils.php:995
 msgid "Title of link 2"
 msgstr ""
 
-#: includes/functions-utils.php:1008
+#: includes/functions-utils.php:1011
 msgid "Title of link 3"
 msgstr ""
 
-#: includes/functions-utils.php:1024
+#: includes/functions-utils.php:1027
 msgid "Title of link 4"
 msgstr ""
 
-#: includes/functions-utils.php:1040
+#: includes/functions-utils.php:1043
 msgid "Title of link 5"
 msgstr ""
 
-#: includes/functions-utils.php:1056
+#: includes/functions-utils.php:1059
 msgid "Basic Authentication Username"
 msgstr ""
 
-#: includes/functions-utils.php:1057
+#: includes/functions-utils.php:1060
 msgid "This setting is usually not required. If Basic Authentication is enabled in a development or testing environment, enter the username."
 msgstr ""
 
-#: includes/functions-utils.php:1064
+#: includes/functions-utils.php:1067
 msgid "Basic Authentication Password"
 msgstr ""
 
-#: includes/functions-utils.php:1065
+#: includes/functions-utils.php:1068
 msgid "This setting is usually not required. If Basic Authentication is enabled in a development or testing environment, enter the password."
 msgstr ""
 
-#: includes/functions-utils.php:1073
+#: includes/functions-utils.php:1076
 msgid "Specify the maximum number of related links per article (0-5). Yahoo! News regulations allow up to 5 links, so if not specified, up to 5 links will be output by default."
 msgstr ""
 
-#: includes/functions-utils.php:1075
+#: includes/functions-utils.php:1078
 msgid "If \"Include Featured Image in Distribution\" is enabled, you need to specify the image credit information."
 msgstr ""
 
-#: includes/functions-utils.php:1076
+#: includes/functions-utils.php:1079
 msgid "Enter the name of the custom field used for credit information. If left blank, \"This Site Name\" will be displayed."
 msgstr ""
 
-#: includes/functions-utils.php:1080
+#: includes/functions-utils.php:1083
 msgid "Specify the maximum number of related links per article (0-5). Yahoo! JAPAN Timeline regulations allow up to 5 links, so if not specified, up to 5 links will be output by default."
 msgstr ""
 
-#: includes/functions-utils.php:1085
+#: includes/functions-utils.php:1088
 msgid "Specify the maximum number of related links per article (0-5). dmenu News regulations allow up to 3 links, but goo News allows up to 5 links, so if not specified, up to 5 links will be output by default."
 msgstr ""
 
-#: includes/functions-utils.php:1092
+#: includes/functions-utils.php:1095
 msgid "Specify the maximum number of related links per article (0-3). docomo media regulations allow up to 3 links, so if not specified, up to 3 links will be output by default."
 msgstr ""
 
-#: includes/functions-utils.php:1099
+#: includes/functions-utils.php:1102
 msgid "Specify the maximum number of related links per article (0-5). If not specified, up to 5 links will be output by default."
 msgstr ""
 
-#: includes/functions-utils.php:1102
+#: includes/functions-utils.php:1105
 msgid "It is recommended to enable this option. Area and prefecture information can be automatically distributed. Even if there is no operation to add tags for the 47 prefecture names, the content of the post body will be analyzed and automatically assigned."
 msgstr ""
 
-#: includes/functions-utils.php:1107
+#: includes/functions-utils.php:1110
 msgid "Maximum number of alternative related article links"
 msgstr ""
 
-#: includes/functions-utils.php:1108
+#: includes/functions-utils.php:1111
 msgid "Specify the maximum number of alternative related article links per article (0-2). If not specified, up to 2 links will be output by default."
 msgstr ""
 
-#: includes/functions-utils.php:1110
+#: includes/functions-utils.php:1113
 msgid "Access Analytics Code for \"SmartView\" Articles"
 msgstr ""
 
-#: includes/functions-utils.php:1111
+#: includes/functions-utils.php:1114
 msgid "Site Logo Image URL (Required)"
 msgstr ""
 
-#: includes/functions-utils.php:1112
+#: includes/functions-utils.php:1115
 msgid "Specify the site logo image to be fixed at the top of the SmartView page. For details on image files, please refer to <a href=\"https://publishers.smartnews.com/hc/ja/articles/360015778673\">Specifying Site Logos / SmartNews Publisher Support Site</a>."
 msgstr ""
 
-#: includes/functions-utils.php:1117
-#: includes/functions-utils.php:1135
-#: includes/functions-utils.php:1140
-#: includes/functions-utils.php:1149
+#: includes/functions-utils.php:1120
+#: includes/functions-utils.php:1138
+#: includes/functions-utils.php:1143
+#: includes/functions-utils.php:1152
 msgid "Specify the maximum number of related article links per article (0-3). If not specified, up to 3 links will be output by default."
 msgstr ""
 
-#: includes/functions-utils.php:1119
+#: includes/functions-utils.php:1122
 msgid "Access Analytics Code for \"NewsPass\" Articles"
 msgstr ""
 
-#: includes/functions-utils.php:1120
+#: includes/functions-utils.php:1123
 msgid "Square Logo Image URL for the Site (Required)"
 msgstr ""
 
-#: includes/functions-utils.php:1121
+#: includes/functions-utils.php:1124
 msgid "Specify the site logo image to be fixed at the top of the Gunosy page. The recommended image size is 120×120px or larger."
 msgstr ""
 
-#: includes/functions-utils.php:1126
+#: includes/functions-utils.php:1129
 msgid "Maximum number of external link information"
 msgstr ""
 
-#: includes/functions-utils.php:1127
+#: includes/functions-utils.php:1130
 msgid "Specify the maximum number of external link information per article (0-5). LINE NEWS regulations allow up to 5 links, so if not specified, up to 5 links will be output by default."
 msgstr ""
 
-#: includes/functions-utils.php:1129
-#: includes/functions-utils.php:1151
+#: includes/functions-utils.php:1132
+#: includes/functions-utils.php:1154
 msgid "Custom Field Name for Image Source Information"
 msgstr ""
 
-#: includes/functions-utils.php:1130
+#: includes/functions-utils.php:1133
 msgid "If \"Include Attached Images in Distribution\" is enabled, you can also define image source information."
 msgstr ""
 
-#: includes/functions-utils.php:1131
-#: includes/functions-utils.php:1153
+#: includes/functions-utils.php:1134
+#: includes/functions-utils.php:1156
 msgid "Enter the name of the custom field used for source information. If left blank, \"This Site Name\" will be displayed."
 msgstr ""
 
-#: includes/functions-utils.php:1152
+#: includes/functions-utils.php:1155
 msgid "If \"Include Featured Image in Distribution\" is enabled, you need to specify the image source information."
 msgstr ""
 
-#: includes/functions-utils.php:1186
+#: includes/functions-utils.php:1189
 msgid "RSS2.0"
 msgstr ""
 
-#: includes/functions-utils.php:1189
+#: includes/functions-utils.php:1192
 msgid "Yahoo! News (JAPAN)"
 msgstr ""
 
-#: includes/functions-utils.php:1192
+#: includes/functions-utils.php:1195
 msgid "Yahoo!JAPAN Timeline (JAPAN)"
 msgstr ""
 
-#: includes/functions-utils.php:1195
+#: includes/functions-utils.php:1198
 msgid "Smart News (JAPAN)"
 msgstr ""
 
-#: includes/functions-utils.php:1198
+#: includes/functions-utils.php:1201
 msgid "Gnossy (JAPAN)"
 msgstr ""
 
-#: includes/functions-utils.php:1201
+#: includes/functions-utils.php:1204
 msgid "LINE NEWS (JAPAN)"
 msgstr ""
 
-#: includes/functions-utils.php:1204
+#: includes/functions-utils.php:1207
 msgid "dmenu News (JAPAN)"
 msgstr ""
 
-#: includes/functions-utils.php:1207
+#: includes/functions-utils.php:1210
 msgid "docomo media (JAPAN)"
 msgstr ""
 
-#: includes/functions-utils.php:1210
+#: includes/functions-utils.php:1213
 msgid "SPORTS BULL (JAPAN)"
 msgstr ""
 
-#: includes/functions-utils.php:1213
+#: includes/functions-utils.php:1216
 msgid "Live Door News (JAPAN)"
 msgstr ""
 
-#: includes/functions-utils.php:1216
+#: includes/functions-utils.php:1219
 msgid "Infoseek News (JAPAN)"
 msgstr ""
 
-#: includes/functions-utils.php:1219
+#: includes/functions-utils.php:1222
 msgid "antenna* (JAPAN)"
 msgstr ""
 
-#: includes/functions-utils.php:1222
+#: includes/functions-utils.php:1225
 msgid "TRILL (JAPAN)"
 msgstr ""
 
-#: includes/functions-utils.php:1234
-#: includes/functions-utils.php:1278
+#: includes/functions-utils.php:1237
+#: includes/functions-utils.php:1281
 msgid "Politics"
 msgstr ""
 
-#: includes/functions-utils.php:1235
-#: includes/functions-utils.php:1280
+#: includes/functions-utils.php:1238
+#: includes/functions-utils.php:1283
 msgid "Society"
 msgstr ""
 
-#: includes/functions-utils.php:1236
+#: includes/functions-utils.php:1239
 msgid "People"
 msgstr ""
 
-#: includes/functions-utils.php:1237
+#: includes/functions-utils.php:1240
 msgid "Business (All)"
 msgstr ""
 
-#: includes/functions-utils.php:1238
+#: includes/functions-utils.php:1241
 msgid "Market"
 msgstr ""
 
-#: includes/functions-utils.php:1239
+#: includes/functions-utils.php:1242
 msgid "Stocks"
 msgstr ""
 
-#: includes/functions-utils.php:1240
+#: includes/functions-utils.php:1243
 msgid "Industry"
 msgstr ""
 
-#: includes/functions-utils.php:1241
-#: includes/functions-utils.php:1284
+#: includes/functions-utils.php:1244
+#: includes/functions-utils.php:1287
 msgid "Entertainment"
 msgstr ""
 
-#: includes/functions-utils.php:1242
+#: includes/functions-utils.php:1245
 msgid "Music"
 msgstr ""
 
-#: includes/functions-utils.php:1243
+#: includes/functions-utils.php:1246
 msgid "Movies"
 msgstr ""
 
-#: includes/functions-utils.php:1244
+#: includes/functions-utils.php:1247
 msgid "Games"
 msgstr ""
 
-#: includes/functions-utils.php:1245
+#: includes/functions-utils.php:1248
 msgid "Asian Entertainment"
 msgstr ""
 
-#: includes/functions-utils.php:1246
+#: includes/functions-utils.php:1249
 msgid "Sports (All)"
 msgstr ""
 
-#: includes/functions-utils.php:1247
-#: includes/functions-utils.php:1338
+#: includes/functions-utils.php:1250
+#: includes/functions-utils.php:1341
 msgid "Baseball"
 msgstr ""
 
-#: includes/functions-utils.php:1248
-#: includes/functions-utils.php:1331
+#: includes/functions-utils.php:1251
+#: includes/functions-utils.php:1334
 msgid "Soccer"
 msgstr ""
 
-#: includes/functions-utils.php:1249
-#: includes/functions-utils.php:1332
+#: includes/functions-utils.php:1252
+#: includes/functions-utils.php:1335
 msgid "Motorsports"
 msgstr ""
 
-#: includes/functions-utils.php:1250
+#: includes/functions-utils.php:1253
 msgid "Horse Racing"
 msgstr ""
 
-#: includes/functions-utils.php:1251
-#: includes/functions-utils.php:1344
+#: includes/functions-utils.php:1254
+#: includes/functions-utils.php:1347
 msgid "Golf"
 msgstr ""
 
-#: includes/functions-utils.php:1252
+#: includes/functions-utils.php:1255
 msgid "Fighting Sports"
 msgstr ""
 
-#: includes/functions-utils.php:1253
+#: includes/functions-utils.php:1256
 msgid "Science & IT"
 msgstr ""
 
-#: includes/functions-utils.php:1254
+#: includes/functions-utils.php:1257
 msgid "Tech"
 msgstr ""
 
-#: includes/functions-utils.php:1255
+#: includes/functions-utils.php:1258
 msgid "Product"
 msgstr ""
 
-#: includes/functions-utils.php:1256
-#: includes/functions-utils.php:1281
+#: includes/functions-utils.php:1259
+#: includes/functions-utils.php:1284
 msgid "International"
 msgstr ""
 
-#: includes/functions-utils.php:1257
+#: includes/functions-utils.php:1260
 msgid "China & Taiwan"
 msgstr ""
 
-#: includes/functions-utils.php:1258
+#: includes/functions-utils.php:1261
 msgid "Korea & North Korea"
 msgstr ""
 
-#: includes/functions-utils.php:1259
+#: includes/functions-utils.php:1262
 msgid "Asia & Oceania"
 msgstr ""
 
-#: includes/functions-utils.php:1260
+#: includes/functions-utils.php:1263
 msgid "North America"
 msgstr ""
 
-#: includes/functions-utils.php:1261
+#: includes/functions-utils.php:1264
 msgid "South America"
 msgstr ""
 
-#: includes/functions-utils.php:1262
+#: includes/functions-utils.php:1265
 msgid "Europe"
 msgstr ""
 
-#: includes/functions-utils.php:1263
+#: includes/functions-utils.php:1266
 msgid "Middle East & Africa"
 msgstr ""
 
-#: includes/functions-utils.php:1264
+#: includes/functions-utils.php:1267
 msgid "Life"
 msgstr ""
 
-#: includes/functions-utils.php:1265
+#: includes/functions-utils.php:1268
 msgid "Health"
 msgstr ""
 
-#: includes/functions-utils.php:1266
+#: includes/functions-utils.php:1269
 msgid "Environment"
 msgstr ""
 
-#: includes/functions-utils.php:1267
+#: includes/functions-utils.php:1270
 msgid "Culture & Arts"
 msgstr ""
 
-#: includes/functions-utils.php:1279
+#: includes/functions-utils.php:1282
 msgid "Economy"
 msgstr ""
 
-#: includes/functions-utils.php:1282
+#: includes/functions-utils.php:1285
 msgid "Technology"
 msgstr ""
 
-#: includes/functions-utils.php:1283
+#: includes/functions-utils.php:1286
 msgid "Sports"
 msgstr ""
 
-#: includes/functions-utils.php:1285
+#: includes/functions-utils.php:1288
 msgid "Column"
 msgstr ""
 
-#: includes/functions-utils.php:1286
+#: includes/functions-utils.php:1289
 msgid "Gourmet"
 msgstr ""
 
-#: includes/functions-utils.php:1287
+#: includes/functions-utils.php:1290
 msgid "Interesting (Gunosy) / Trending (NewsPass)"
 msgstr ""
 
-#: includes/functions-utils.php:1298
+#: includes/functions-utils.php:1301
 msgid "Climbing"
 msgstr ""
 
-#: includes/functions-utils.php:1299
+#: includes/functions-utils.php:1302
 msgid "Rugby"
 msgstr ""
 
-#: includes/functions-utils.php:1300
+#: includes/functions-utils.php:1303
 msgid "UNIVAS"
 msgstr ""
 
-#: includes/functions-utils.php:1301
+#: includes/functions-utils.php:1304
 msgid "e-Sports"
 msgstr ""
 
-#: includes/functions-utils.php:1302
+#: includes/functions-utils.php:1305
 msgid "Trending Posts"
 msgstr ""
 
-#: includes/functions-utils.php:1303
+#: includes/functions-utils.php:1306
 msgid "Virtual Haruko Volleyball"
 msgstr ""
 
-#: includes/functions-utils.php:1304
+#: includes/functions-utils.php:1307
 msgid "Lifestyle"
 msgstr ""
 
-#: includes/functions-utils.php:1305
+#: includes/functions-utils.php:1308
 msgid "Sports Business"
 msgstr ""
 
-#: includes/functions-utils.php:1306
+#: includes/functions-utils.php:1309
 msgid "Swimming"
 msgstr ""
 
-#: includes/functions-utils.php:1307
+#: includes/functions-utils.php:1310
 msgid "Dance"
 msgstr ""
 
-#: includes/functions-utils.php:1308
+#: includes/functions-utils.php:1311
 msgid "Other Sports"
 msgstr ""
 
-#: includes/functions-utils.php:1309
+#: includes/functions-utils.php:1312
 msgid "BASEBALL GATE"
 msgstr ""
 
-#: includes/functions-utils.php:1310
+#: includes/functions-utils.php:1313
 msgid "High School Girls Soccer"
 msgstr ""
 
-#: includes/functions-utils.php:1311
+#: includes/functions-utils.php:1314
 msgid "J SPORTS"
 msgstr ""
 
-#: includes/functions-utils.php:1312
+#: includes/functions-utils.php:1315
 msgid "Inter-High TV"
 msgstr ""
 
-#: includes/functions-utils.php:1313
+#: includes/functions-utils.php:1316
 msgid "DAZN"
 msgstr ""
 
-#: includes/functions-utils.php:1314
+#: includes/functions-utils.php:1317
 msgid "COLLEGE ATHLETE TV"
 msgstr ""
 
-#: includes/functions-utils.php:1315
+#: includes/functions-utils.php:1318
 msgid "Athletics"
 msgstr ""
 
-#: includes/functions-utils.php:1316
+#: includes/functions-utils.php:1319
 msgid "Table Tennis"
 msgstr ""
 
-#: includes/functions-utils.php:1317
+#: includes/functions-utils.php:1320
 msgid "Menicon Cup"
 msgstr ""
 
-#: includes/functions-utils.php:1318
+#: includes/functions-utils.php:1321
 msgid "Volleyball"
 msgstr ""
 
-#: includes/functions-utils.php:1319
+#: includes/functions-utils.php:1322
 msgid "Haruko Yell"
 msgstr ""
 
-#: includes/functions-utils.php:1320
+#: includes/functions-utils.php:1323
 msgid "Sailing"
 msgstr ""
 
-#: includes/functions-utils.php:1321
+#: includes/functions-utils.php:1324
 msgid "AFC Asian Cup"
 msgstr ""
 
-#: includes/functions-utils.php:1322
+#: includes/functions-utils.php:1325
 msgid "GOLF NETWORK"
 msgstr ""
 
-#: includes/functions-utils.php:1323
+#: includes/functions-utils.php:1326
 msgid "Summary"
 msgstr ""
 
-#: includes/functions-utils.php:1324
+#: includes/functions-utils.php:1327
 msgid "ASICS"
 msgstr ""
 
-#: includes/functions-utils.php:1325
+#: includes/functions-utils.php:1328
 msgid "Extreme Sports"
 msgstr ""
 
-#: includes/functions-utils.php:1326
+#: includes/functions-utils.php:1329
 msgid "Senbatsu LIVE!"
 msgstr ""
 
-#: includes/functions-utils.php:1327
+#: includes/functions-utils.php:1330
 msgid "Tokyo Big6 Baseball"
 msgstr ""
 
-#: includes/functions-utils.php:1328
+#: includes/functions-utils.php:1331
 msgid "Tohto University Baseball"
 msgstr ""
 
-#: includes/functions-utils.php:1329
+#: includes/functions-utils.php:1332
 msgid "Winter Sports"
 msgstr ""
 
-#: includes/functions-utils.php:1330
+#: includes/functions-utils.php:1333
 msgid "Tennis"
 msgstr ""
 
-#: includes/functions-utils.php:1333
+#: includes/functions-utils.php:1336
 msgid "Virtual Koshien"
 msgstr ""
 
-#: includes/functions-utils.php:1334
+#: includes/functions-utils.php:1337
 msgid "Basketball"
 msgstr ""
 
-#: includes/functions-utils.php:1335
+#: includes/functions-utils.php:1338
 msgid "CRAZY ATHLETES"
 msgstr ""
 
-#: includes/functions-utils.php:1336
+#: includes/functions-utils.php:1339
 msgid "BULL'S SHOW"
 msgstr ""
 
-#: includes/functions-utils.php:1337
+#: includes/functions-utils.php:1340
 msgid "Samurai Blue"
 msgstr ""
 
-#: includes/functions-utils.php:1339
+#: includes/functions-utils.php:1342
 msgid "Businessman Monsters"
 msgstr ""
 
-#: includes/functions-utils.php:1340
+#: includes/functions-utils.php:1343
 msgid "Hockey"
 msgstr ""
 
-#: includes/functions-utils.php:1341
+#: includes/functions-utils.php:1344
 msgid "Sumo & Martial Arts"
 msgstr ""
 
-#: includes/functions-utils.php:1342
+#: includes/functions-utils.php:1345
 msgid "Parasports"
 msgstr ""
 
-#: includes/functions-utils.php:1343
+#: includes/functions-utils.php:1346
 msgid "Sports Superpower"
 msgstr ""
 
-#: includes/functions-utils.php:1345
+#: includes/functions-utils.php:1348
 msgid "CHEER"
 msgstr ""
 
-#: includes/functions-utils.php:1346
+#: includes/functions-utils.php:1349
 msgid "ABEMA"
 msgstr ""
 
-#: includes/functions-utils.php:1366
+#: includes/functions-utils.php:1369
 msgid " Open FTP result information for distribution destination"
 msgstr ""
 
-#: includes/functions-utils.php:1368
+#: includes/functions-utils.php:1371
 msgid " Open RSS"
 msgstr ""
 
