@@ -99,6 +99,9 @@ class Cuerda_Total_Feed_Generator_Wrapper {
 		// Fallback: Base generator (echoes XML)
 		require_once __DIR__ . '/class-feed-generator-base.php';
 		$generator = new \Cuerda_Total_Feed_Generator_Base( $this->isp, $this->config );
+		if ( 'lnr' === $this->isp ) {
+			Cuerda_Content_Template::reset_execution_error();
+		}
 
 		if ( $cacheable && false !== $lock ) {
 			self::send_cache_headers( 'MISS', $this->isp );
@@ -106,7 +109,9 @@ class Cuerda_Total_Feed_Generator_Wrapper {
 			try {
 				$generator->generate();
 				$xml = ob_get_clean();
-				\Cuerda_Feed_Cache_Manager::save_snapshot( $this->isp, $xml );
+				if ( 'lnr' !== $this->isp || ! Cuerda_Content_Template::has_execution_error() ) {
+					\Cuerda_Feed_Cache_Manager::save_snapshot( $this->isp, $xml );
+				}
 				echo $xml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- XML was generated internally by the feed renderer.
 			} catch ( \Throwable $e ) {
 				$partial = ob_get_clean();

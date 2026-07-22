@@ -166,6 +166,10 @@ function cuerda_get_admin_option_definitions() {
 			'type'      => 'text',
 			'list_type' => null,
 		),
+		'content_source'            => array(
+			'type'      => 'content_source',
+			'list_type' => null,
+		),
 		'rel_photo'                 => array(
 			'type'      => 'checkbox',
 			'list_type' => null,

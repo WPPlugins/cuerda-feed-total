@@ -489,7 +489,7 @@ final class Cuerda_Post_Ctrl {
 				cuerda_mark_revision_status_for_post_ctrl(
 					$post_id,
 					$isp,
-					$new_on ? 'exclude_on' : 'exclude_off'
+					$new_on
 				);
 			}
 		}

@@ -163,6 +163,16 @@ function cuerda_sanitize_radio( $input ) {
 }
 
 /**
+ * Sanitize the RSS content source setting.
+ *
+ * @param mixed $input Submitted value.
+ * @return string
+ */
+function cuerda_sanitize_content_source( $input ) {
+	return in_array( $input, array( 'post_content', 'theme_template' ), true ) ? $input : 'post_content';
+}
+
+/**
  * URLのサニタイズ
  *
  * @param string $input URL 文字列.

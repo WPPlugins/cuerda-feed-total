@@ -5,9 +5,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 return array(
 	'global' => array(
-		// 代替テンプレ（alternate_content_for_the_cuerda_feed.php）を無効にするISPの配列
-		// 例: ynfではテンプレを使わない
-		// 'disable_alternate_for_isps' => ['ynf'],
 		// 'remove_table' => false, //  table 要素の除去を無効化出来る
 		// 'table_transform' => false, // table 要素を利用可能要素に置き換えを無効化出来る
 // 'force' => [

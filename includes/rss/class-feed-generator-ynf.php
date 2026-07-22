@@ -197,8 +197,7 @@ class Cuerda_Feed_Generator_YNF {
 		}
 
 		// ---- Body (plain text in a <p>) ----
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
-		$raw_html = apply_filters( 'the_content', (string) get_post_field( 'post_content', $post_id ) );
+		$raw_html = self::ynf_body_source_html( $post_id );
 
 		if ( class_exists( 'Cuerda_Content_Processor' ) && is_callable( array( 'Cuerda_Content_Processor', 'apply_regex_delete_only' ) ) ) {
 			$raw_html = Cuerda_Content_Processor::apply_regex_delete_only( $raw_html, 'ynf' );
@@ -824,6 +823,37 @@ class Cuerda_Feed_Generator_YNF {
 
 		$cut = rtrim( $cut, ' ,.;:、。．!！?？「」『』…)' );
 		return rtrim( $cut ) . '…';
+	}
+
+	/**
+	 * Select the YNF Body HTML source and append its configured tail field.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return string
+	 */
+	private static function ynf_body_source_html( $post_id ) {
+		$post   = get_post( (int) $post_id );
+		$source = cuerda_sanitize_content_source( get_option( 'cuerda_ynf_content_source', 'post_content' ) );
+		$html   = '';
+
+		if ( 'theme_template' === $source && $post instanceof WP_Post ) {
+			$result = Cuerda_Content_Template::render( $post, 'ynf' );
+			if ( 'missing' !== $result['status'] ) {
+				$html = (string) $result['content'];
+			} else {
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core content hook is intentional.
+				$html = (string) apply_filters( 'the_content', (string) get_post_field( 'post_content', $post_id ) );
+			}
+		} else {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core content hook is intentional.
+			$html = (string) apply_filters( 'the_content', (string) get_post_field( 'post_content', $post_id ) );
+		}
+
+		if ( class_exists( 'Cuerda_Content_Processor' ) ) {
+			$html = Cuerda_Content_Processor::append_tail_custom_field_html( $html, 'ynf', array(), $post );
+		}
+
+		return $html;
 	}
 
 
@@ -1589,8 +1619,7 @@ class Cuerda_Feed_Generator_YNF {
 		$sub            = method_exists( __CLASS__, 'ynf_build_subheadline' ) ? self::ynf_build_subheadline( $post_id, $headline_safe ) : '';
 		$summary        = method_exists( __CLASS__, 'ynf_build_summary' ) ? self::ynf_build_summary( $post_id ) : '';
 
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
-		$raw_html = apply_filters( 'the_content', (string) get_post_field( 'post_content', $post_id ) );
+		$raw_html = self::ynf_body_source_html( $post_id );
 
 		if ( class_exists( 'Cuerda_Content_Processor' ) && is_callable( array( 'Cuerda_Content_Processor', 'apply_regex_delete_only' ) ) ) {
 			$raw_html = Cuerda_Content_Processor::apply_regex_delete_only( $raw_html, 'ynf' );

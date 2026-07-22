@@ -211,6 +211,7 @@ function cuerda_get_distribution_targets_all() {
 			'cf_creator'                => array( 'ynf', 'yjt', 'goo', 'snf', 'gnf', 'lnr', 'ldn', 'isn', 'trl' ),
 			'cf_creator_url'            => array( 'trl' ),
 			'cf_tailoutput'             => array( 'def', 'ynf', 'yjt', 'goo', 'dcm', 'spb', 'snf', 'gnf', 'lnr', 'ldn', 'isn', 'ant', 'trl' ),
+			'content_source'            => array( 'def', 'ynf', 'yjt', 'goo', 'dcm', 'spb', 'snf', 'gnf', 'lnr', 'ldn', 'isn', 'ant', 'trl' ),
 			'alink'                     => array( 'goo', 'lnr', 'trl', 'snf', 'gnf' ),
 			'atag'                      => array( 'trl' ),
 			'table'                     => array( 'yjt', 'dcm', 'spb', 'gnf', 'lnr', 'trl' ),
@@ -639,6 +640,13 @@ function cuerda_get_general_settings( $code ) {
 		'cf_tailoutput_default_info3'             => '',
 		'cf_tailoutput_default_unit'              => '',
 		'cf_tailoutput_default_value'             => '',
+		'content_source_default_label'             => __( 'Content generation method', 'cuerda-feed-total' ),
+		'content_source_default_info1'             => __( 'Choose the source HTML used for the feed content body.', 'cuerda-feed-total' ),
+		'content_source_default_info2'             => '',
+		'content_source_options'                   => array(
+			'post_content'  => __( 'Use the WordPress post content', 'cuerda-feed-total' ),
+			'theme_template' => __( 'Use the theme RSS content template', 'cuerda-feed-total' ),
+		),
 
 		// a リンクを除去しアンカーテキストを残す
 		'alink_default_label'                     => __( 'Remove &lt;a&gt; Links', 'cuerda-feed-total' ),

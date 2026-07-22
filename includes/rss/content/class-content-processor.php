@@ -36,15 +36,8 @@ if ( ! class_exists( 'Cuerda_Content_Processor' ) ) {
 			$content_cfg = self::content_cfg_for_isp( $isp );
 			$content     = self::preserve_social_embeds( $content, $isp, $content_cfg );
 
-			// テーマ側の代替テンプレートがあれば差し替え
-			// - get_alternate_template_output() が null を返した場合は現状の $content を維持
-			$content = self::apply_alternate_template( $content, $isp, $cfg, $post );
-
 			// 入力直後〜初期整形あたりで最初に実施
 			$content = self::normalize_tag_internal_whitespace( $content );
-
-			// 本文末尾にカスタムフィールドHTMLを結合（全 ISP 共通）
-			$content = self::append_tail_custom_field_html( $content, $isp, $cfg, $post );
 
 			// 制御コードを削除（全 ISP 共通 / UTF-8 対応）
 			$content = self::remove_control_codes( $content, $isp, $cfg, $post );
@@ -301,77 +294,6 @@ if ( ! class_exists( 'Cuerda_Content_Processor' ) ) {
 		public static function trim_spaces_around_tags( $content, $isp, $cfg, $post ) {
 			// 「閉じタグの直前にある無意味な半角/全角スペース」を削除
 			return preg_replace( '/>(?:[ 　]+)</u', '><', (string) $content );
-		}
-
-		/**
-		 * テーマの代替テンプレートを実行してHTMLを取得（見つからなければ null）
-		 *
-		 * @param WP_Post $post
-		 * @param string  $isp
-		 * @param array   $cfg  content-config.php の ISP 設定
-		 * @return string|null
-		 */
-		public static function apply_alternate_template( $content, $isp, $cfg, $post ) {
-			$alt = self::get_alternate_template_output( $post, $isp, $cfg );
-			return ( is_string( $alt ) && $alt !== '' ) ? $alt : $content;
-		}
-		public static function get_alternate_template_output( $post, $isp, $cfg = array() ) {
-			if ( ! $post instanceof WP_Post ) {
-				return null;
-			}
-
-			// ISP 側で無効化している場合（必要なら content-config に 'disable_alternate' を入れる）
-			if ( ! empty( $cfg['disable_alternate'] ) ) {
-				return null;
-			}
-
-			$candidates = array(
-				'alternate_content_for_the_cuerda_feed.php',
-				'cuerda/alternate_content_for_the_cuerda_feed.php',
-			);
-
-			$theme_dir  = trailingslashit( get_stylesheet_directory() );
-			$found_path = null;
-
-			// デバッグ（コメントアウト）
-			// error_log('[CFT] locate_template isp=' . $isp . ' -> ' . $theme_dir . ' / candidates=' . implode(',', $candidates));
-
-			foreach ( $candidates as $rel ) {
-				$abs = $theme_dir . ltrim( $rel, '/' );
-				if ( file_exists( $abs ) ) {
-					// error_log('[CFT] found candidate file_exists: ' . $abs);
-					$found_path = $abs;
-					break;
-				} else {
-					// error_log('[CFT] not found: ' . $abs);
-				}
-			}
-
-			if ( $found_path === null ) {
-				return null;
-			}
-
-			// --- 実行準備：グローバル $post のバックアップと差し替え ---
-			$global_post_backup = $GLOBALS['post'] ?? null;
-			// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
-			$GLOBALS['post'] = $post;
-			setup_postdata( $post );
-
-			$cft_isp = $isp; // テンプレ内で使える補助変数
-
-			// --- 出力回収 ---
-			ob_start();
-			// phpcs:ignore WordPressVIPMinimum.Files.IncludingFile.UsingCustomConstant, WordPressVIPMinimum.Files.IncludingFile.NotAbsolutePath
-			include $found_path;
-			$output = (string) ob_get_clean();
-
-			// --- 復元 ---
-			wp_reset_postdata();
-			// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
-			$GLOBALS['post'] = $global_post_backup;
-
-			$output = trim( $output );
-			return ( $output === '' ) ? null : $output;
 		}
 
 		/**

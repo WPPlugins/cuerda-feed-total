@@ -146,6 +146,9 @@ class Cuerda_Feed_Admin_Distribution {
 				case 'radio':
 					Cuerda_Feed_Admin_Options::render_radio_field( $code, $option_suffix, $general_settings );
 					break;
+				case 'content_source':
+					Cuerda_Feed_Admin_Options::render_content_source_field( $code, $option_suffix, $general_settings );
+					break;
 				case 'textarea':
 					Cuerda_Feed_Admin_Options::render_textarea_field( $code, $option_suffix, $general_settings );
 					break;

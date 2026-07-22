@@ -24,23 +24,23 @@ if ( ! class_exists( 'Cuerda_Content_Renderer' ) ) {
 			$feed_content_cfg = isset( $config['content'] ) && is_array( $config['content'] ) ? $config['content'] : array();
 			$content_element  = isset( $feed_content_cfg['content_element'] ) ? (string) $feed_content_cfg['content_element'] : 'content:encoded';
 
-			// 代替テンプレの有効/無効などは content-config.php から取得.
+			// 配信先固有の本文加工設定を取得.
 			$content_cfg = Cuerda_Content_Config::get( $isp );
 
-			// 1) テーマ側の代替テンプレートがあれば最優先.
-			$alt_html = Cuerda_Content_Processor::get_alternate_template_output( $post, $isp, $content_cfg );
-			if ( null !== $alt_html ) {
-				$final_html = trim( (string) Cuerda_Content_Processor::process( $alt_html, $isp, $content_cfg, $post ) );
-				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-				echo $tab3 . '<' . $content_element . '><![CDATA[' . $final_html . ']]></' . $content_element . '>' . "\n";
-				return;
+			$source = cuerda_sanitize_content_source( get_option( 'cuerda_' . sanitize_key( (string) $isp ) . '_content_source', 'post_content' ) );
+			if ( 'theme_template' === $source ) {
+				$result = Cuerda_Content_Template::render( $post, $isp );
+				if ( 'missing' === $result['status'] ) {
+					$raw_html = self::get_post_content( $post );
+				} else {
+					$raw_html = (string) $result['content'];
+				}
+			} else {
+				$raw_html = self::get_post_content( $post );
 			}
 
-			// 2) 通常ルート.
-			$raw_html = apply_filters(
-				'the_content', // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Use core 'the_content' hook intentionally.
-				(string) get_post_field( 'post_content', $post->ID )
-			);
+			// The tail field belongs to the selected source and must be processed once.
+			$raw_html = Cuerda_Content_Processor::append_tail_custom_field_html( $raw_html, $isp, $content_cfg, $post );
 
 			// アイキャッチ画像を本文冒頭に差し込む（ISP + オプションに応じて）.
 			$raw_html = self::prepend_icatch_if_enabled( $raw_html, $post, $isp );
@@ -49,6 +49,19 @@ if ( ! class_exists( 'Cuerda_Content_Renderer' ) ) {
 
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			echo $tab3 . '<' . $content_element . '><![CDATA[' . $final_html . ']]></' . $content_element . '>' . "\n";
+		}
+
+		/**
+		 * Get post content through the existing WordPress content filter path.
+		 *
+		 * @param WP_Post $post Post object.
+		 * @return string
+		 */
+		private static function get_post_content( $post ) {
+			return (string) apply_filters(
+				'the_content', // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core content hook is intentional.
+				(string) get_post_field( 'post_content', $post->ID )
+			);
 		}
 
 		/**

@@ -250,7 +250,10 @@ final class Cuerda_Feed_Cache_Invalidator {
 		if ( $post_id <= 0 || '' === $meta_key ) {
 			return;
 		}
-		if ( self::is_excluded_meta_key( $meta_key ) || ! self::is_relevant_meta_key( $meta_key ) ) {
+		if ( self::is_excluded_meta_key( $meta_key ) ) {
+			return;
+		}
+		if ( ! self::uses_theme_content_template() && ! self::is_relevant_meta_key( $meta_key ) ) {
 			return;
 		}
 
@@ -273,7 +276,10 @@ final class Cuerda_Feed_Cache_Invalidator {
 	private static function mark_dirty_for_object_terms( $object_id, $taxonomy, $hook_name ) {
 		$object_id = (int) $object_id;
 		$taxonomy  = sanitize_key( (string) $taxonomy );
-		if ( $object_id <= 0 || '' === $taxonomy || ! self::is_relevant_taxonomy( $taxonomy ) ) {
+		if ( $object_id <= 0 || '' === $taxonomy ) {
+			return;
+		}
+		if ( ! self::uses_theme_content_template() && ! self::is_relevant_taxonomy( $taxonomy ) ) {
 			return;
 		}
 
@@ -403,9 +409,23 @@ final class Cuerda_Feed_Cache_Invalidator {
 	private static function is_excluded_meta_key( $meta_key ) {
 		return in_array(
 			(string) $meta_key,
-			array( 'cuerda_revision_status', '_cuerda_revision_status' ),
+			array( 'cuerda_revision_status', '_cuerda_revision_status', '_edit_lock', '_edit_last' ),
 			true
 		);
+	}
+
+	/**
+	 * Check whether LNR uses the theme content template.
+	 *
+	 * @return bool
+	 */
+	private static function uses_theme_content_template() {
+		$value = get_option( 'cuerda_lnr_content_source', 'post_content' );
+		if ( function_exists( 'cuerda_sanitize_content_source' ) ) {
+			$value = cuerda_sanitize_content_source( $value );
+		}
+
+		return 'theme_template' === $value;
 	}
 
 	/**

@@ -4,7 +4,7 @@ Contributors: cuerda
 Tags: rss, feed, media, cuerda, newsfeed
 Requires at least: 5.8
 Tested up to: 7.0
-Stable tag: 4.0.33
+Stable tag: 4.0.34
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Requires PHP: 7.4
@@ -165,6 +165,10 @@ The following free support is available by email or online meeting (Japanese onl
 3. Post edit screen – distribution control
 
 == Changelog ==
+
+= 4.0.34 =
+* Fixed incorrect revision status handling when post-level distribution exclusions were changed through REST requests.
+* Added an option to generate feed body content from a dedicated theme template for each distribution destination.
 
 = 4.0.33 =
 * Fixed an issue where tab-only lines could remain in YNF feed body output.

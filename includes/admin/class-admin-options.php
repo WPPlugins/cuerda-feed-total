@@ -64,6 +64,7 @@ class Cuerda_Feed_Admin_Options {
 	private static function get_sanitize_callback( $option_suffix, $type ) {
 		// オプション名ごとに特別なサニタイズ関数を指定
 		$custom_map = array(
+			'content_source'            => 'cuerda_sanitize_content_source',
 			'ftp_password'              => 'cuerda_sanitize_password',
 			'ldap_pass'                 => 'cuerda_sanitize_password',
 			'ftp_server'                => 'cuerda_sanitize_ftp_server',
@@ -337,6 +338,45 @@ class Cuerda_Feed_Admin_Options {
 		echo '</td>';
 		echo '<td class="info"><p>' . esc_html( $info1 ) . '<br>' . esc_html( $info2 ) . '</p></td>';
 		echo '</tr>';
+	}
+
+	/**
+	 * Render the dedicated content source selector and saved template status.
+	 *
+	 * @param string $code Distribution code.
+	 * @param string $option_suffix Option suffix.
+	 * @param array  $general_settings General settings.
+	 * @return void
+	 */
+	public static function render_content_source_field( $code, $option_suffix, $general_settings ) {
+		$option_name = 'cuerda_' . sanitize_key( (string) $code ) . '_' . $option_suffix;
+		$saved_value = cuerda_sanitize_content_source( get_option( $option_name, 'post_content' ) );
+		$label       = $general_settings[ $option_suffix . '_default_label' ] ?? '';
+		$info1       = $general_settings[ $option_suffix . '_default_info1' ] ?? '';
+		$options     = $general_settings[ $option_suffix . '_options' ] ?? array();
+
+		echo '<tr valign="top">';
+		echo '<th><label>' . esc_html( $label ) . '</label></th><td>';
+		foreach ( $options as $value => $text ) {
+			echo '<label><input name="' . esc_attr( $option_name ) . '" type="radio" value="' . esc_attr( $value ) . '" ' . checked( $value, $saved_value, false ) . '> ' . esc_html( $text ) . '</label><br>';
+		}
+		if ( 'theme_template' === $saved_value ) {
+			$template = Cuerda_Content_Template::locate();
+			echo '<p class="description">';
+			if ( 'found' === $template['status'] ) {
+				$message = 'child' === $template['theme_type']
+					? __( 'Using the child theme template.', 'cuerda-feed-total' )
+					: __( 'Using the parent theme template.', 'cuerda-feed-total' );
+				echo esc_html( $message ) . '<br>';
+				echo esc_html__( 'Theme:', 'cuerda-feed-total' ) . ' ' . esc_html( $template['theme_name'] ) . '<br>';
+				echo esc_html__( 'Path:', 'cuerda-feed-total' ) . ' <code>' . esc_html( $template['path'] ) . '</code>';
+			} else {
+				echo esc_html__( 'The template was not found; the WordPress post content will be used.', 'cuerda-feed-total' ) . '<br>';
+				echo esc_html__( 'Theme:', 'cuerda-feed-total' ) . ' ' . esc_html( $template['theme_name'] );
+			}
+			echo '</p>';
+		}
+		echo '</td><td class="info"><p>' . esc_html( $info1 ) . '</p></td></tr>';
 	}
 
 	/**
