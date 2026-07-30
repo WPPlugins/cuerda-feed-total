@@ -3,6 +3,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/admin/class-api.php';
+Cuerda_Feed_API::init();
+
 /**
  * Register custom feed endpoint and dispatcher on init.
  */

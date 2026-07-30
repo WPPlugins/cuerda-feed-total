@@ -36,6 +36,7 @@ class Cuerda_Feed_Admin {
 		add_action( 'admin_menu', array( $this, 'reposition_main_menu' ), 999 );
 
 		add_action( 'admin_init', array( 'Cuerda_Feed_Admin_Settings', 'register_settings' ) );
+		add_action( 'admin_post_cuerda_license_manual_refresh', array( 'Cuerda_Feed_Admin_License', 'handle_manual_refresh' ) );
 	}
 
 	/**

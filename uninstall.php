@@ -48,6 +48,8 @@ $cuerda_allowed_pattern = '~^cuerda_(?:' . implode( '|', $cuerda_allowed_roots )
  * 単一ブログの掃除
  */
 $cuerda_cleanup_blog = static function () use ( $wpdb, $cuerda_allowed_pattern ) {
+	wp_clear_scheduled_hook( 'cuerda_license_refresh_event' );
+	delete_transient( 'cuerda_license_refresh_lock_v1' );
 
 	// 1) postmeta … コアAPIでキー単位削除（DirectQueryなし）
 	$meta_keys = array(

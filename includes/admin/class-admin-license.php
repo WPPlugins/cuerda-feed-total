@@ -15,6 +15,37 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Cuerda_Feed_Admin_License {
 
 	/**
+	 * Process a nonce-protected manual controller refresh.
+	 *
+	 * @return void
+	 */
+	public static function handle_manual_refresh() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to check the license status.', 'cuerda-feed-total' ) );
+		}
+
+		check_admin_referer( 'cuerda_license_manual_refresh' );
+		Cuerda_Feed_API::fetch_controller_data( true );
+		$runtime_after = Cuerda_License_State::get_runtime();
+
+		if ( Cuerda_Feed_API::was_last_refresh_locked() ) {
+			$result = 'locked';
+		} elseif ( is_array( $runtime_after ) && in_array( $runtime_after['last_result'], array( 'authoritative_allow', 'authoritative_deny' ), true ) ) {
+			$result = 'success';
+		} else {
+			$result = 'failed';
+		}
+
+		$url = add_query_arg(
+			'cuerda_license_refresh',
+			$result,
+			admin_url( 'admin.php?page=cuerda-feed-license' )
+		);
+		wp_safe_redirect( $url );
+		exit;
+	}
+
+	/**
 	 * ライセンス状態一覧ページの描画.
 	 */
 	public static function display_license_page() {
@@ -29,6 +60,8 @@ class Cuerda_Feed_Admin_License {
 		$code   = isset( $data['code'] ) ? (int) $data['code'] : 0;
 		$status = isset( $data['status'] ) ? (string) $data['status'] : '';
 		$body   = ( isset( $data['body'] ) && is_array( $data['body'] ) ) ? $data['body'] : array();
+
+		self::display_communication_status();
 
 		// 配信先一覧と「常時有効 ISP」一覧を取得。
 		$all_options    = cuerda_get_distribution_options();   // 配信先コード => 情報配列（name など）
@@ -158,5 +191,108 @@ class Cuerda_Feed_Admin_License {
 
 		echo '</tbody></table>';
 		echo '</div>';
+	}
+
+	/**
+	 * Display license verification status.
+	 *
+	 * @return void
+	 */
+	private static function display_communication_status() {
+		$last_good     = Cuerda_License_State::get_last_good();
+		$runtime       = Cuerda_License_State::get_runtime();
+		$authoritative = Cuerda_License_State::get_last_authoritative();
+		$available     = is_array( $last_good );
+		$not_found     = __( 'Not available', 'cuerda-feed-total' );
+
+		self::display_refresh_notice( $available, $runtime, $authoritative );
+
+		$known_isps = cuerda_get_distribution_options();
+		$isp_names  = array();
+		if ( $available ) {
+			foreach ( $last_good['licensed_isps'] as $isp ) {
+				if ( isset( $known_isps[ $isp ]['name'] ) ) {
+					$isp_names[] = $known_isps[ $isp ]['name'];
+				}
+			}
+		}
+
+		$site = '';
+		if ( $available ) {
+			$site = $last_good['subject_host'];
+		} elseif ( is_array( $authoritative ) ) {
+			$site = $authoritative['subject_host'];
+		} else {
+			$home_host = wp_parse_url( home_url( '/' ), PHP_URL_HOST );
+			if ( is_string( $home_host ) ) {
+				$site = strtolower( $home_host );
+			}
+		}
+
+		$license_status = $not_found;
+		if ( is_array( $authoritative ) && 'allow' === $authoritative['decision'] ) {
+			$license_status = __( 'Active', 'cuerda-feed-total' );
+		} elseif ( is_array( $authoritative ) && 'deny' === $authoritative['decision'] ) {
+			$license_status = __( 'Inactive', 'cuerda-feed-total' );
+		}
+
+		$rows = array(
+			__( 'Verification result', 'cuerda-feed-total' )           => $available ? __( 'Verified', 'cuerda-feed-total' ) : __( 'Not verified', 'cuerda-feed-total' ),
+			__( 'Site', 'cuerda-feed-total' )                          => '' !== $site ? $site : $not_found,
+			__( 'Last checked', 'cuerda-feed-total' )                  => self::format_timestamp( is_array( $runtime ) ? $runtime['last_attempt_at'] : 0, $not_found ),
+			__( 'License status', 'cuerda-feed-total' )                => $license_status,
+			__( 'License end date', 'cuerda-feed-total' )              => $available ? ( null === $last_good['license_not_after'] ? __( 'No end date specified', 'cuerda-feed-total' ) : self::format_timestamp( $last_good['license_not_after'], $not_found ) ) : $not_found,
+			__( 'Licensed distribution targets', 'cuerda-feed-total' ) => $available && ! empty( $isp_names ) ? implode( ', ', $isp_names ) : $not_found,
+		);
+
+		echo '<h2>' . esc_html__( 'License Verification Status', 'cuerda-feed-total' ) . '</h2>';
+		echo '<table class="widefat striped"><tbody>';
+		foreach ( $rows as $label => $value ) {
+			echo '<tr><th scope="row">' . esc_html( $label ) . '</th><td>' . esc_html( $value ) . '</td></tr>';
+		}
+		echo '</tbody></table>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+		echo '<input type="hidden" name="action" value="cuerda_license_manual_refresh">';
+		wp_nonce_field( 'cuerda_license_manual_refresh' );
+		submit_button( __( 'Check license', 'cuerda-feed-total' ), 'secondary', 'submit' );
+		echo '</form>';
+	}
+
+	/**
+	 * Display safe license verification notices.
+	 *
+	 * @param bool        $available     Whether a verified result is available.
+	 * @param array|false $runtime       Runtime status.
+	 * @param array|false $authoritative Saved decision data.
+	 */
+	private static function display_refresh_notice( $available, $runtime, $authoritative ) {
+		$result = isset( $_GET['cuerda_license_refresh'] ) ? sanitize_key( wp_unslash( $_GET['cuerda_license_refresh'] ) ) : '';
+		$last   = is_array( $runtime ) ? $runtime['last_result'] : '';
+
+		if ( 'success' === $result ) {
+			echo '<div class="notice notice-success inline"><p>' . esc_html__( 'The license information was successfully verified.', 'cuerda-feed-total' ) . '</p></div>';
+		} elseif ( 'locked' === $result ) {
+			echo '<div class="notice notice-info inline"><p>' . esc_html__( 'A license check is already in progress. Please try again shortly.', 'cuerda-feed-total' ) . '</p></div>';
+		} elseif ( 'failed' === $result || ( '' !== $last && ! in_array( $last, array( 'authoritative_allow', 'authoritative_deny' ), true ) ) ) {
+			$message = $available
+				? __( 'The license information could not be verified. Previously verified license information is being displayed.', 'cuerda-feed-total' )
+				: __( 'The license information could not be verified. Please try again later.', 'cuerda-feed-total' );
+			echo '<div class="notice notice-warning inline"><p>' . esc_html( $message ) . '</p></div>';
+		}
+
+		if ( is_array( $authoritative ) && 'deny' === $authoritative['decision'] ) {
+			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'The license is inactive. Please check your license or contract status.', 'cuerda-feed-total' ) . '</p></div>';
+		}
+	}
+
+	/**
+	 * Format a UTC timestamp in the site's timezone.
+	 *
+	 * @param int    $timestamp Unix timestamp.
+	 * @param string $fallback  Fallback text.
+	 * @return string
+	 */
+	private static function format_timestamp( $timestamp, $fallback ) {
+		return 0 < (int) $timestamp ? wp_date( 'Y-m-d H:i:s T', (int) $timestamp ) : $fallback;
 	}
 }

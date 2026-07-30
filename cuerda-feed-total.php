@@ -3,7 +3,7 @@
  * Plugin Name:       Cuerda-Feed-total
  * Plugin URI:        https://cuerda.org/
  * Description:       This is an RSS feed plugin for external distribution of media content.
- * Version:           4.0.35
+ * Version:           4.0.36
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Kimiya Watabe / cuerda
@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 // Constants
 // -----------------------------------------------------------------------------
 if ( ! defined( 'CUERDA_FEED_TOTAL_VERSION' ) ) {
-	define( 'CUERDA_FEED_TOTAL_VERSION', '4.0.35' );
+	define( 'CUERDA_FEED_TOTAL_VERSION', '4.0.36' );
 }
 if ( ! defined( 'CUERDA_FEED_TOTAL_FILE' ) ) {
 	define( 'CUERDA_FEED_TOTAL_FILE', __FILE__ );
@@ -134,23 +134,27 @@ if ( ! function_exists( 'cuerda_feed_total_activate' ) ) {
 	/**
 	 * Run plugin activation routine.
 	 *
+	 * @param bool $network_wide Whether the plugin is network activated.
 	 * @return void
 	 */
-	function cuerda_feed_total_activate(): void {
+	function cuerda_feed_total_activate( $network_wide = false ): void {
 		// 追加の環境チェックなどを入れる場合はここ（WPバージョンなど）
 		if ( class_exists( 'Cuerda_Installer' ) && method_exists( 'Cuerda_Installer', 'activate' ) ) {
 			// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 			Cuerda_Installer::activate();
 		}
+		Cuerda_Feed_API::activate( $network_wide );
 	}
 }
 if ( ! function_exists( 'cuerda_feed_total_deactivate' ) ) {
 	/**
 	 * Run plugin deactivation routine.
 	 *
+	 * @param bool $network_wide Whether the plugin is network deactivated.
 	 * @return void
 	 */
-	function cuerda_feed_total_deactivate(): void {
+	function cuerda_feed_total_deactivate( $network_wide = false ): void {
+		Cuerda_Feed_API::deactivate( $network_wide );
 		if ( class_exists( 'Cuerda_Installer' ) && method_exists( 'Cuerda_Installer', 'deactivate' ) ) {
 			// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 			Cuerda_Installer::deactivate();

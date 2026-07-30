@@ -4,7 +4,7 @@ Contributors: cuerda
 Tags: rss, feed, media, cuerda, newsfeed
 Requires at least: 5.8
 Tested up to: 7.0
-Stable tag: 4.0.35
+Stable tag: 4.0.36
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Requires PHP: 7.4
@@ -59,6 +59,7 @@ See [here](https://cuerda.org/privacy_policy/).
 = Uninstall =
 When Cuerda-Feed-total is uninstalled, it will remove all plugin data from the database.
 Specifically, all options and transients with the `cuerda_` prefix, as well as the post meta key `cuerda_revision_status`, will be deleted across all sites (including multisite networks).
+Scheduled license refresh events are also removed during uninstall.
 
 == Features ==
 
@@ -138,12 +139,19 @@ Yes. Mid-term cancellation is possible by notifying us via email.
 The license fee for the cancellation month may be prorated depending on the contract status and billing start date.
 
 = Is communication with an external server required for license validation? =
-Yes. Periodic communication with the external Cuerda management server is required.
-If this communication does not occur, the plugin’s distribution features may be disabled.
+Yes. The plugin communicates with the external Cuerda license management server to obtain license information for the registered domain.
 
 = What information is sent for license validation? =
-The plugin accesses the external server via HTTP requests, along with referrer information from RSS feed crawlers when available.
-License validity is determined by the HTTP status code returned by the management server (e.g., 200 OK).
+The WordPress site's host name is sent to the Cuerda license management server. Standard network information, such as the source IP address and HTTP headers, is also available to the server as part of the communication.
+
+Post content, WordPress user credentials, passwords, license keys, and authentication tokens are not sent for license validation.
+
+= Is license verification information stored in WordPress? =
+Yes. The plugin stores the information required to verify the site's license and its latest communication status in the WordPress database.
+
+Post content, passwords, license keys, authentication tokens, and the original response received from the license management server are not stored as part of this information.
+
+The stored plugin data is removed when the plugin is uninstalled.
 
 = Where can I find terms and policies? =
 Terms of Use:
@@ -165,6 +173,10 @@ The following free support is available by email or online meeting (Japanese onl
 3. Post edit screen – distribution control
 
 == Changelog ==
+
+= 4.0.36 =
+* Improved the security of communication with the license management server.
+* Added license communication status information to the License screen in the WordPress admin.
 
 = 4.0.35 =
 * Added setup instructions for the theme RSS content template to distribution settings.
