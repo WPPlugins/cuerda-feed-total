@@ -284,22 +284,22 @@ if ( ! function_exists( 'cuerda_detect_related_area' ) ) :
 		// CSV パス（includes/rss/data/area_code.csv）。
 		$csv_path = dirname( plugin_dir_path( __FILE__ ) ) . '/data/area_code.csv';
 
-		global $wp_filesystem;
-		if ( empty( $wp_filesystem ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-			WP_Filesystem();
-		}
-
-		if ( ! $wp_filesystem || ! $wp_filesystem->exists( $csv_path ) ) {
+		if ( ! is_readable( $csv_path ) ) {
 			return null;
 		}
 
-		$csv_content = $wp_filesystem->get_contents( $csv_path );
+		// The path is fixed to a bundled read-only file; no filesystem credentials are required.
+		$csv_content = file_get_contents( $csv_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		if ( false === $csv_content ) {
 			return null;
 		}
 
-		$lines   = array_map( 'str_getcsv', explode( "\n", $csv_content ) );
+		$lines   = array_map(
+			static function ( $line ) {
+				return str_getcsv( $line, ',', '"', '' );
+			},
+			explode( "\n", $csv_content )
+		);
 		$headers = array_shift( $lines );
 		if ( empty( $headers ) || ! is_array( $headers ) ) {
 			return null;

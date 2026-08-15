@@ -951,19 +951,21 @@ class Cuerda_Feed_Generator_YNF {
 		/**
 		 * Output an <Enclosure> element inside Article/Paragraph.
 		 *
-		 * @param int    $post_id Post ID.
-		 * @param string $media_id Media ID.
-		 * @param string $date_id Date ID.
-		 * @param string $news_id News item ID.
-		 * @param int    $rev_id Revision ID.
-		 * @param string $indent Output indentation.
+		 * @param int        $post_id Post ID.
+		 * @param string     $media_id Media ID.
+		 * @param string     $date_id Date ID.
+		 * @param string     $news_id News item ID.
+		 * @param int        $rev_id Revision ID.
+		 * @param string     $indent Output indentation.
+		 * @param array|null $photo Publisher-confirmed photo state, or null for legacy preview behavior.
 		 * @return void
 		 */
-	private static function ynf_output_enclosure( $post_id, $media_id, $date_id, $news_id, $rev_id, $indent = "\t\t\t" ) {
+	private static function ynf_output_enclosure( $post_id, $media_id, $date_id, $news_id, $rev_id, $indent = "\t\t\t", $photo = null ) {
 		$post_id = (int) $post_id;
 		if ( $post_id <= 0 ) {
 			return;
 		}
+		$thumb_id = (int) get_post_thumbnail_id( $post_id );
 
 		$ynf_titleimg_on = method_exists( __CLASS__, 'ynf_int_option' )
 		? self::ynf_int_option( 'cuerda_ynf_icatch', 1, 0, 1 )
@@ -972,26 +974,43 @@ class Cuerda_Feed_Generator_YNF {
 			return;
 		}
 
-		// アイキャッチが無い場合は Enclosure 自体を出力しない.
-		$thumb_id = (int) get_post_thumbnail_id( $post_id );
-		if ( $thumb_id <= 0 ) {
-			// アイキャッチ画像が無い場合は Enclosure を出力しない.
-			return;
-		}
-
-		// JPEG 以外は Enclosure を出力しない.
-		$mime = (string) get_post_mime_type( $thumb_id );
-		if ( ! in_array( $mime, array( 'image/jpeg', 'image/pjpeg' ), true ) ) {
-			return;
-		}
-
-		// 可能なら実ファイルも確認（変換/差し替え環境の保険）
-		$file = get_attached_file( $thumb_id );
-		if ( $file && is_string( $file ) && file_exists( $file ) ) {
-			$real = function_exists( 'wp_get_image_mime' ) ? (string) wp_get_image_mime( $file ) : '';
-			if ( '' !== $real && ! in_array( $real, array( 'image/jpeg', 'image/pjpeg' ), true ) ) {
+		$path = '';
+		if ( is_array( $photo ) ) {
+			// Publisher 経由では、実際に準備できた写真と最終 PUT 名だけを採用する.
+			$path = ! empty( $photo['available'] ) && isset( $photo['filename'] ) ? (string) $photo['filename'] : '';
+			if ( '' === $path || basename( $path ) !== $path || ! preg_match( '/^[0-9]{8}-[0-9]{8}-[A-Za-z0-9_-]+-[0-9]+-00-view\.jpg$/', $path ) ) {
 				return;
 			}
+		} else {
+			// 公開プレビュー等、Publisher 以外の既存経路は従来どおり JPEG attachment のみ出力する.
+			if ( $thumb_id <= 0 ) {
+				return;
+			}
+
+			$mime = (string) get_post_mime_type( $thumb_id );
+			if ( ! in_array( $mime, array( 'image/jpeg', 'image/pjpeg' ), true ) ) {
+				return;
+			}
+
+			$file = get_attached_file( $thumb_id );
+			if ( $file && is_string( $file ) && file_exists( $file ) ) {
+				$real = function_exists( 'wp_get_image_mime' ) ? (string) wp_get_image_mime( $file ) : '';
+				if ( '' !== $real && ! in_array( $real, array( 'image/jpeg', 'image/pjpeg' ), true ) ) {
+					return;
+				}
+			}
+
+			$media_id_s = preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $media_id );
+			if ( '' === $media_id_s ) {
+				$media_id_s = 'cuerda';
+			}
+			$path = sprintf(
+				'%s-%s-%s-%d-00-view.jpg',
+				(string) $date_id,
+				(string) $news_id,
+				(string) $media_id_s,
+				(int) $rev_id
+			);
 		}
 
 		$caption = '';
@@ -1002,18 +1021,6 @@ class Cuerda_Feed_Generator_YNF {
 				$caption = $alt;
 			}
 		}
-
-		$media_id_s = preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $media_id );
-		if ( $media_id_s === '' ) {
-			$media_id_s = 'cuerda';
-		}
-		$path = sprintf(
-			'%s-%s-%s-%d-00-view.jpg',
-			(string) $date_id,
-			(string) $news_id,
-			(string) $media_id_s,
-			(int) $rev_id
-		);
 
 		// --- Enclosure (TitleImage) 出力ここから ---.
 		// Credit を動的に生成（Ver3 と同じ仕様）
@@ -1696,7 +1703,14 @@ class Cuerda_Feed_Generator_YNF {
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CDATA content secured by cuerda_xml_cdata()
 			echo "\t\t\t" . '<Body><![CDATA[' . $body_cdata . ']]></Body>' . "\n";
 			if ( method_exists( __CLASS__, 'ynf_output_enclosure' ) ) {
-				self::ynf_output_enclosure( $post_id, $media_id, $date_id, $news_id, $rev_id, "\t\t\t" );
+				$photo = null;
+				if ( array_key_exists( 'photo_available', $args ) || array_key_exists( 'photo_filename', $args ) ) {
+					$photo = array(
+						'available' => ! empty( $args['photo_available'] ),
+						'filename'  => isset( $args['photo_filename'] ) ? (string) $args['photo_filename'] : '',
+					);
+				}
+				self::ynf_output_enclosure( $post_id, $media_id, $date_id, $news_id, $rev_id, "\t\t\t", $photo );
 			}
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
 			echo "\t\t" . '</Paragraph>' . "\n";

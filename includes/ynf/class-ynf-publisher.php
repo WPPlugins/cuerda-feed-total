@@ -170,7 +170,8 @@ if ( ! class_exists( 'Cuerda_YNF_Publisher' ) ) :
 			}
 			set_transient( $lock_key, 1, self::LOCK_TTL );
 
-			$result_html = '';
+			$result_html  = '';
+			$cleanup_files = array();
 
 			try {
 
@@ -262,65 +263,20 @@ if ( ! class_exists( 'Cuerda_YNF_Publisher' ) ) :
 					$fixed_date_id = self::format_local_date_ymd( $fixed_first_ts );
 				}
 
-				// XML 構築（YNF generator へ委譲）
-				$xml_args = array(
-					'rev'              => (int) $next_rev,
-					'is_delete'        => (bool) $is_delete,
-					'date_id'          => (string) $fixed_date_id,
-					'first_created_ts' => (int) $fixed_first_ts,
-					'sent_ts'          => (int) $sent_ts,
+				// アイキャッチを XML より先に準備し、存在しない写真を参照させない。
+				$photo = array(
+					'available' => false,
+					'content'   => '',
+					'cleanup'   => array(),
+					'fingerprint' => '',
 				);
-
-				$xml = self::build_xml_for_post( $post_id, $xml_args );
-
-				if ( '' === trim( (string) $xml ) ) {
-					throw new RuntimeException( 'empty XML (license invalid or generator returned empty).' );
-				}
-
-				// アイキャッチ（del は送らない）
-				$icatch_url = '';
-				$icatch_ext = '';
 
 				$icatch_flag = (int) get_option( 'cuerda_ynf_icatch', 0 );
 				if ( ! $is_delete && 1 === $icatch_flag ) {
-
 					$thumb_id = (int) get_post_thumbnail_id( $post_id );
-
 					if ( $thumb_id > 0 ) {
-
-						// 添付ファイルの MIME が JPEG でない場合は「アイキャッチ無し」として扱う
-						if ( self::is_jpeg_attachment( $thumb_id ) ) {
-
-							$file = get_attached_file( $thumb_id );
-							if ( $file && is_string( $file ) && file_exists( $file ) ) {
-								// ローカル実ファイルを優先（URL が webp に差し替わる環境でも JPEG を確実に送る）
-								$icatch_url = (string) $file;
-								$icatch_ext = 'jpg';
-							} else {
-								$icatch_url = self::get_attachment_original_url( $thumb_id );
-								if ( '' !== $icatch_url ) {
-									$icatch_url = self::maybe_inject_basic_auth( $icatch_url );
-									$icatch_ext = 'jpg'; // YNF は JPEG のみ、拡張子は .jpg に統一
-								} else {
-									self::debug_log( sprintf( '[icatch] empty url (thumb_id=%d) skip', $thumb_id ) );
-								}
-							}
-						} else {
-							$mime = (string) get_post_mime_type( $thumb_id );
-							self::debug_log( sprintf( '[icatch] non-jpeg mime=%s (thumb_id=%d) skip', $mime, $thumb_id ) );
-						}
+						$photo = self::prepare_ynf_photo( $thumb_id, $cleanup_files );
 					}
-				}
-
-				// 冪等スキップ（正規化XMLで比較）
-				$icatch_fingerprint = $is_delete ? 'del' : ( $icatch_url ? $icatch_url : '' );
-				$norm_xml           = self::normalize_xml_for_hash( $xml );
-
-				$hash_now  = hash( 'sha256', 'DEL=' . (int) $is_delete . '|XML=' . $norm_xml . '|IC=' . $icatch_fingerprint );
-				$hash_prev = (string) get_post_meta( $post_id, '_cuerda_ynf_last_hash', true );
-
-				if ( $hash_prev && hash_equals( $hash_prev, $hash_now ) ) {
-					self::debug_log( sprintf( '[idemp] same content hash. continue PUT (rev will advance) #%d', $post_id ) );
 				}
 
 				// ファイル名（DateId と一致させる）
@@ -338,15 +294,43 @@ if ( ! class_exists( 'Cuerda_YNF_Publisher' ) ) :
 					(string) $media_id,
 					(string) $fixed_date_id,
 					(string) $news_id,
-					(string) $icatch_ext
+					! empty( $photo['available'] ) ? 'jpg' : ''
 				);
+
+				// XML 構築（YNF generator へ委譲）。写真準備結果と最終 PUT 名を明示的に渡す。
+				$xml_args = array(
+					'rev'              => (int) $next_rev,
+					'is_delete'        => (bool) $is_delete,
+					'date_id'          => (string) $fixed_date_id,
+					'first_created_ts' => (int) $fixed_first_ts,
+					'sent_ts'          => (int) $sent_ts,
+					'photo_available'  => ! empty( $photo['available'] ),
+					'photo_filename'   => ! empty( $photo['available'] ) ? (string) $filenames['icatch'] : '',
+				);
+
+				$xml = self::build_xml_for_post( $post_id, $xml_args );
+
+				if ( '' === trim( (string) $xml ) ) {
+					throw new RuntimeException( 'empty XML (license invalid or generator returned empty).' );
+				}
+
+				// 冪等スキップ（正規化XMLで比較）
+				$icatch_fingerprint = $is_delete ? 'del' : (string) $photo['fingerprint'];
+				$norm_xml           = self::normalize_xml_for_hash( $xml );
+
+				$hash_now  = hash( 'sha256', 'DEL=' . (int) $is_delete . '|XML=' . $norm_xml . '|IC=' . $icatch_fingerprint );
+				$hash_prev = (string) get_post_meta( $post_id, '_cuerda_ynf_last_hash', true );
+
+				if ( $hash_prev && hash_equals( $hash_prev, $hash_now ) ) {
+					self::debug_log( sprintf( '[idemp] same content hash. continue PUT (rev will advance) #%d', $post_id ) );
+				}
 
 				// FTP 送信
 				self::ftp_put_all(
 					array(
 						'xml_body'     => (string) $xml,
 						'xml_filename' => (string) $filenames['xml'],
-						'icatch_url'   => (string) $icatch_url,
+						'icatch_blob'  => ! empty( $photo['available'] ) ? (string) $photo['content'] : '',
 						'icatch_name'  => (string) $filenames['icatch'],
 						'is_delete'    => (bool) $is_delete,
 					)
@@ -417,7 +401,7 @@ if ( ! class_exists( 'Cuerda_YNF_Publisher' ) ) :
 				update_option( 'cuerda_ynf_result_info', $result_html );
 
 			} finally {
-
+				self::cleanup_temp_files( $cleanup_files );
 				delete_transient( $lock_key );
 			}
 		}
@@ -603,10 +587,11 @@ if ( ! class_exists( 'Cuerda_YNF_Publisher' ) ) :
 			$media_id = $media_id ? $media_id : 'cuerda';
 			$date_id  = ( strlen( $date_id ) === 8 ) ? $date_id : self::format_local_date_ymd( (int) time() );
 
-			$base = $date_id . '_' . $media_id . '_' . $news_id . '_r' . (int) $rev;
+			$revision = $is_delete ? 'del' : (string) (int) $rev;
+			$base     = $date_id . '-' . $news_id . '-' . $media_id . '-' . $revision;
 
-			$xml_name = $base . ( $is_delete ? '_del' : '' ) . '.xml';
-			$ic_name  = ( $is_delete || '' === $icatch_ext ) ? '' : ( $base . '.' . $icatch_ext );
+			$xml_name = $base . '.xml';
+			$ic_name  = ( $is_delete || '' === $icatch_ext ) ? '' : ( $base . '-00-view.jpg' );
 
 			$names = array(
 				'xml'    => $xml_name,
@@ -627,10 +612,11 @@ if ( ! class_exists( 'Cuerda_YNF_Publisher' ) ) :
 				)
 			);
 
-			if ( empty( $names['xml'] ) ) {
+			// Public filter は維持するが、Yahoo!ニュース仕様外の最終 PUT 名は採用しない。
+			if ( empty( $names['xml'] ) || $xml_name !== (string) $names['xml'] ) {
 				$names['xml'] = $xml_name;
 			}
-			if ( ! isset( $names['icatch'] ) ) {
+			if ( ! isset( $names['icatch'] ) || $ic_name !== (string) $names['icatch'] ) {
 				$names['icatch'] = $ic_name;
 			}
 
@@ -739,16 +725,9 @@ if ( ! class_exists( 'Cuerda_YNF_Publisher' ) ) :
 				}
 
 				// 画像を先にPUT
-				if ( ! $is_delete && ! empty( $args['icatch_url'] ) && ! empty( $args['icatch_name'] ) ) {
-
-					$blob = self::download_binary_jpeg( (string) $args['icatch_url'] );
-
-					if ( '' !== $blob ) {
-						self::ftp_fput_from_string( $conn, (string) $args['icatch_name'], $blob );
-						self::debug_log( sprintf( '[put-icatch-first] %s', (string) $args['icatch_name'] ) );
-					} else {
-						self::debug_log( '[warn] icatch download failed (skip)' );
-					}
+				if ( ! $is_delete && ! empty( $args['icatch_blob'] ) && ! empty( $args['icatch_name'] ) ) {
+					self::ftp_fput_from_string( $conn, (string) $args['icatch_name'], (string) $args['icatch_blob'] );
+					self::debug_log( sprintf( '[put-icatch-first] %s', (string) $args['icatch_name'] ) );
 				}
 
 				// XML PUT
@@ -805,33 +784,110 @@ if ( ! class_exists( 'Cuerda_YNF_Publisher' ) ) :
 
 
 		/**
-		 * 添付ファイルが JPEG かどうか（post_mime_type と実ファイル両方で判定）
+		 * YNF へ送信可能なアイキャッチ JPEG を準備する.
 		 *
-		 * @param int $attachment_id Attachment ID.
-		 * @return bool
+		 * @param int   $attachment_id Attachment ID.
+		 * @param array $cleanup_files Temporary paths registered immediately for outer finally cleanup.
+		 * @return array{available:bool,content:string,cleanup:array,fingerprint:string}
 		 */
-		private static function is_jpeg_attachment( $attachment_id ) {
+		private static function prepare_ynf_photo( $attachment_id, array &$cleanup_files = array() ) {
+			$result = array(
+				'available'   => false,
+				'content'     => '',
+				'cleanup'     => array(),
+				'fingerprint' => '',
+			);
 
 			$attachment_id = (int) $attachment_id;
 			if ( $attachment_id <= 0 ) {
-				return false;
+				return $result;
 			}
 
-			$mime = (string) get_post_mime_type( $attachment_id );
-			if ( ! in_array( $mime, array( 'image/jpeg', 'image/pjpeg' ), true ) ) {
-				return false;
+			$attachment_mime = (string) get_post_mime_type( $attachment_id );
+			$source          = get_attached_file( $attachment_id );
+			$source          = is_string( $source ) ? $source : '';
+
+			if ( '' === $source || ! is_file( $source ) || ! is_readable( $source ) ) {
+				$url = self::get_attachment_original_url( $attachment_id );
+				if ( '' === $url ) {
+					self::debug_log( sprintf( '[icatch] source unavailable (thumb_id=%d) skip', $attachment_id ) );
+					return $result;
+				}
+
+				$download = self::download_attachment_image( self::maybe_inject_basic_auth( $url ) );
+				if ( empty( $download['path'] ) ) {
+					return $result;
+				}
+				$source            = (string) $download['path'];
+				$cleanup_files[]   = $source;
+				$result['cleanup'] = $cleanup_files;
 			}
 
-			// 可能なら実ファイルも確認（URL が webp に差し替えられる環境の保険）
-			$file = get_attached_file( $attachment_id );
-			if ( $file && is_string( $file ) && file_exists( $file ) ) {
-				$real = function_exists( 'wp_get_image_mime' ) ? (string) wp_get_image_mime( $file ) : '';
-				if ( '' !== $real && ! in_array( $real, array( 'image/jpeg', 'image/pjpeg' ), true ) ) {
-					return false;
+			$real_mime = function_exists( 'wp_get_image_mime' ) ? (string) wp_get_image_mime( $source ) : '';
+			$mime      = '' !== $real_mime ? $real_mime : $attachment_mime;
+			$allowed   = array( 'image/jpeg', 'image/pjpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif' );
+
+			if ( ! in_array( $mime, $allowed, true ) ) {
+				self::debug_log( sprintf( '[icatch] unsupported mime=%s attachment_mime=%s skip', $mime, $attachment_mime ) );
+				return $result;
+			}
+
+			$editor = wp_get_image_editor( $source );
+			if ( is_wp_error( $editor ) ) {
+				self::debug_log( sprintf( '[icatch] image editor load failed: %s', $editor->get_error_message() ) );
+				return $result;
+			}
+
+			$size = $editor->get_size();
+			$width  = isset( $size['width'] ) ? (int) $size['width'] : 0;
+			$height = isset( $size['height'] ) ? (int) $size['height'] : 0;
+			if ( max( $width, $height ) < 300 ) {
+				self::debug_log( sprintf( '[icatch] long edge below 300px (%dx%d) skip', $width, $height ) );
+				return $result;
+			}
+
+			if ( in_array( $mime, array( 'image/jpeg', 'image/pjpeg' ), true ) && self::is_ynf_compliant_jpeg_file( $source ) ) {
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+				$content = (string) file_get_contents( $source );
+				if ( self::is_jpeg_blob( $content ) ) {
+					$result['available']   = true;
+					$result['content']     = $content;
+					$result['fingerprint'] = hash( 'sha256', $content );
+					self::debug_log( sprintf( '[icatch] compliant jpeg reused (%dx%d bytes=%d)', $width, $height, strlen( $content ) ) );
+					return $result;
 				}
 			}
 
-			return true;
+			$temp_base = self::create_temp_file( 'cuerda-ynf-photo' );
+			if ( '' === $temp_base ) {
+				self::debug_log( '[icatch] temporary file creation failed. skip' );
+				return $result;
+			}
+
+			$destination       = $temp_base . '.jpg';
+			$cleanup_files[]   = $temp_base;
+			$cleanup_files[]   = $destination;
+			$result['cleanup'] = $cleanup_files;
+
+			$converted = self::convert_to_ynf_jpeg( $source, $destination );
+			if ( ! $converted || ! self::is_ynf_compliant_jpeg_file( $destination ) ) {
+				self::debug_log( sprintf( '[icatch] conversion failed or output invalid (mime=%s) skip', $mime ) );
+				return $result;
+			}
+
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+			$content = (string) file_get_contents( $destination );
+			if ( ! self::is_jpeg_blob( $content ) ) {
+				self::debug_log( '[icatch] converted output has invalid jpeg signature. skip' );
+				return $result;
+			}
+
+			$result['available']   = true;
+			$result['content']     = $content;
+			$result['fingerprint'] = hash( 'sha256', $content );
+			self::debug_log( sprintf( '[icatch] converted mime=%s %dx%d bytes=%d quality=90', $mime, $width, $height, strlen( $content ) ) );
+
+			return $result;
 		}
 
 		/**
@@ -885,60 +941,274 @@ if ( ! class_exists( 'Cuerda_YNF_Publisher' ) ) :
 		}
 
 		/**
-		 * バイナリ取得（WP HTTP API）
+		 * Attachment の既存 URL から画像を一時ファイルへ取得する.
 		 *
 		 * @param string $url URL.
-		 * @return string
+		 * @return array{path:string}
 		 */
-		private static function download_binary_jpeg( $url ) {
-
-			// ローカルパスが渡された場合（get_attached_file 優先）
-			if ( is_string( $url ) && '' !== $url && 0 === strpos( $url, '/' ) && file_exists( $url ) ) {
-				$body = (string) file_get_contents( $url );
-				if ( ! self::is_jpeg_blob( $body ) ) {
-					self::debug_log( '[icatch] local file is not jpeg. skip' );
-					return '';
-				}
-				return $body;
-			}
-
+		private static function download_attachment_image( $url ) {
 			$res = wp_remote_get(
 				(string) $url,
 				array(
 					'timeout'     => 20,
 					'redirection' => 3,
 					'sslverify'   => false,
-					'headers'     => array(
-						'Accept' => 'image/jpeg,image/*;q=0.8,*/*;q=0.5',
-					),
+					'headers'     => array( 'Accept' => 'image/*' ),
 				)
 			);
 
 			if ( is_wp_error( $res ) ) {
 				self::debug_log( sprintf( '[icatch] download error: %s', $res->get_error_message() ) );
-				return '';
+				return array( 'path' => '' );
 			}
 
 			$code = (int) wp_remote_retrieve_response_code( $res );
 			if ( $code < 200 || $code >= 300 ) {
 				self::debug_log( sprintf( '[icatch] download http=%d', $code ) );
-				return '';
+				return array( 'path' => '' );
 			}
 
 			$ct = (string) wp_remote_retrieve_header( $res, 'content-type' );
-			if ( '' !== $ct && false === stripos( $ct, 'image/jpeg' ) && false === stripos( $ct, 'image/pjpeg' ) ) {
-				self::debug_log( sprintf( '[icatch] non-jpeg content-type=%s skip', $ct ) );
-				return '';
+			if ( '' !== $ct && ( 0 !== stripos( $ct, 'image/' ) || false !== stripos( $ct, 'svg' ) ) ) {
+				self::debug_log( sprintf( '[icatch] invalid content-type=%s skip', $ct ) );
+				return array( 'path' => '' );
 			}
 
 			$body = (string) wp_remote_retrieve_body( $res );
-
-			if ( ! self::is_jpeg_blob( $body ) ) {
-				self::debug_log( '[icatch] non-jpeg magic bytes skip' );
-				return '';
+			if ( '' === $body ) {
+				self::debug_log( '[icatch] empty download body. skip' );
+				return array( 'path' => '' );
 			}
 
-			return $body;
+			$temp = self::create_temp_file( 'cuerda-ynf-source' );
+			if ( '' === $temp ) {
+				self::debug_log( '[icatch] download temporary file creation failed. skip' );
+				return array( 'path' => '' );
+			}
+
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			if ( false === file_put_contents( $temp, $body ) ) {
+				self::cleanup_temp_files( array( $temp ) );
+				self::debug_log( '[icatch] download temporary file write failed. skip' );
+				return array( 'path' => '' );
+			}
+
+			$mime = function_exists( 'wp_get_image_mime' ) ? (string) wp_get_image_mime( $temp ) : '';
+			if ( 0 !== strpos( $mime, 'image/' ) || 'image/svg+xml' === $mime ) {
+				self::cleanup_temp_files( array( $temp ) );
+				self::debug_log( sprintf( '[icatch] downloaded body is not a supported raster image mime=%s', $mime ) );
+				return array( 'path' => '' );
+			}
+
+			return array( 'path' => $temp );
+		}
+
+		/**
+		 * WordPress 標準の一時ファイルを作成する.
+		 *
+		 * @param string $name Filename base.
+		 * @return string
+		 */
+		private static function create_temp_file( $name ) {
+			if ( ! function_exists( 'wp_tempnam' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+			}
+
+			$temp = wp_tempnam( (string) $name );
+			return is_string( $temp ) ? $temp : '';
+		}
+
+		/**
+		 * YNF 用 JPEG へ変換する（白背景、RGB、非プログレッシブ、品質90）.
+		 *
+		 * @param string $source Source image path.
+		 * @param string $destination Destination JPEG path.
+		 * @return bool
+		 */
+		private static function convert_to_ynf_jpeg( $source, $destination ) {
+			if ( class_exists( 'Imagick' ) && self::convert_to_ynf_jpeg_imagick( $source, $destination ) ) {
+				return true;
+			}
+
+			return self::convert_to_ynf_jpeg_gd( $source, $destination );
+		}
+
+		/**
+		 * Imagick で YNF 用 JPEG を生成する.
+		 *
+		 * @param string $source Source image path.
+		 * @param string $destination Destination JPEG path.
+		 * @return bool
+		 */
+		private static function convert_to_ynf_jpeg_imagick( $source, $destination ) {
+			try {
+				$image = new Imagick( $source );
+				if ( $image->getNumberImages() > 1 ) {
+					$image->setIteratorIndex( 0 );
+					$first = $image->getImage();
+					$image->clear();
+					$image = $first;
+				}
+
+				$image->setImageBackgroundColor( new ImagickPixel( 'white' ) );
+				$flattened = $image->mergeImageLayers( Imagick::LAYERMETHOD_FLATTEN );
+				$image->clear();
+				$image = $flattened;
+
+				$image->transformImageColorspace( Imagick::COLORSPACE_SRGB );
+				$image->setImageColorspace( Imagick::COLORSPACE_SRGB );
+				$image->setImageFormat( 'jpeg' );
+				$image->setImageInterlaceScheme( Imagick::INTERLACE_NO );
+				$image->setImageCompression( Imagick::COMPRESSION_JPEG );
+				$image->setImageCompressionQuality( 90 );
+				$image->stripImage();
+				$ok = $image->writeImage( $destination );
+				$image->clear();
+
+				return (bool) $ok;
+			} catch ( Throwable $e ) {
+				self::debug_log( sprintf( '[icatch] Imagick conversion failed: %s', $e->getMessage() ) );
+				return false;
+			}
+		}
+
+		/**
+		 * GD で YNF 用 JPEG を生成する.
+		 *
+		 * @param string $source Source image path.
+		 * @param string $destination Destination JPEG path.
+		 * @return bool
+		 */
+		private static function convert_to_ynf_jpeg_gd( $source, $destination ) {
+			if ( ! function_exists( 'imagecreatefromstring' ) || ! function_exists( 'imagejpeg' ) ) {
+				return false;
+			}
+
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+			$blob = (string) file_get_contents( $source );
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+			$image = @imagecreatefromstring( $blob );
+			if ( false === $image ) {
+				return false;
+			}
+
+			$width  = imagesx( $image );
+			$height = imagesy( $image );
+			$canvas = imagecreatetruecolor( $width, $height );
+			if ( false === $canvas ) {
+				imagedestroy( $image );
+				return false;
+			}
+
+			$white = imagecolorallocate( $canvas, 255, 255, 255 );
+			imagefill( $canvas, 0, 0, $white );
+			imagealphablending( $canvas, true );
+			imagecopy( $canvas, $image, 0, 0, 0, 0, $width, $height );
+			imageinterlace( $canvas, false );
+			$ok = imagejpeg( $canvas, $destination, 90 );
+
+			imagedestroy( $canvas );
+			imagedestroy( $image );
+
+			return (bool) $ok;
+		}
+
+		/**
+		 * JPEG が YNF の機械判定可能な要件を満たすか確認する.
+		 *
+		 * @param string $file JPEG path.
+		 * @return bool
+		 */
+		private static function is_ynf_compliant_jpeg_file( $file ) {
+			if ( ! is_file( $file ) || ! is_readable( $file ) ) {
+				return false;
+			}
+
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+			$info = @getimagesize( $file );
+			if ( ! is_array( $info ) || IMAGETYPE_JPEG !== (int) $info[2] ) {
+				return false;
+			}
+
+			$width    = isset( $info[0] ) ? (int) $info[0] : 0;
+			$height   = isset( $info[1] ) ? (int) $info[1] : 0;
+			$channels = isset( $info['channels'] ) ? (int) $info['channels'] : 0;
+			if ( max( $width, $height ) < 300 || 3 !== $channels ) {
+				return false;
+			}
+
+			return ! self::is_progressive_jpeg_file( $file );
+		}
+
+		/**
+		 * JPEG の SOF2 marker を確認する.
+		 *
+		 * @param string $file JPEG path.
+		 * @return bool
+		 */
+		private static function is_progressive_jpeg_file( $file ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+			$data = (string) file_get_contents( $file );
+			$len  = strlen( $data );
+			$pos  = 2;
+
+			while ( $pos + 1 < $len ) {
+				if ( "\xFF" !== $data[ $pos ] ) {
+					++$pos;
+					continue;
+				}
+
+				while ( $pos < $len && "\xFF" === $data[ $pos ] ) {
+					++$pos;
+				}
+				if ( $pos >= $len ) {
+					break;
+				}
+
+				$marker = ord( $data[ $pos ] );
+				++$pos;
+				if ( 0xC2 === $marker ) {
+					return true;
+				}
+				if ( 0xDA === $marker || 0xD9 === $marker ) {
+					break;
+				}
+				if ( 0xD8 === $marker || 0x01 === $marker || ( $marker >= 0xD0 && $marker <= 0xD7 ) ) {
+					continue;
+				}
+				if ( $pos + 1 >= $len ) {
+					break;
+				}
+
+				$segment_length = ( ord( $data[ $pos ] ) << 8 ) + ord( $data[ $pos + 1 ] );
+				if ( $segment_length < 2 || $pos + $segment_length > $len ) {
+					break;
+				}
+				$pos += $segment_length;
+			}
+
+			return false;
+		}
+
+		/**
+		 * この処理で作成した一時ファイルだけを削除する.
+		 *
+		 * @param array $files Temporary paths.
+		 * @return void
+		 */
+		private static function cleanup_temp_files( array $files ) {
+			foreach ( array_unique( $files ) as $file ) {
+				if ( ! is_string( $file ) || '' === $file || ! file_exists( $file ) ) {
+					continue;
+				}
+
+				if ( function_exists( 'wp_delete_file' ) ) {
+					wp_delete_file( $file );
+				} else {
+					// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.unlink_unlink
+					@unlink( $file );
+				}
+			}
 		}
 		/* ===== デバウンス ===== */
 

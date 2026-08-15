@@ -4,7 +4,7 @@ Contributors: cuerda
 Tags: rss, feed, media, cuerda, newsfeed
 Requires at least: 5.8
 Tested up to: 7.0
-Stable tag: 4.0.36
+Stable tag: 4.0.37
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Requires PHP: 7.4
@@ -173,6 +173,11 @@ The following free support is available by email or online meeting (Japanese onl
 3. Post edit screen – distribution control
 
 == Changelog ==
+
+= 4.0.37 =
+* Added automatic JPEG normalization for Yahoo! News featured images and aligned YNF article/image filenames with the Yahoo! News standard format.
+* Fixed YNF area detection so bundled CSV data can be read without depending on an external WordPress filesystem connection.
+* Fixed PHP 8.4+ deprecation warnings when parsing bundled CSV data.
 
 = 4.0.36 =
 * Improved the security of communication with the license management server.

@@ -1842,7 +1842,13 @@ add_filter(
 		}
 
 		// Spec-compliant names
-		$news_id      = str_pad( (string) (int) $post_id, 8, '0', STR_PAD_LEFT );
+		$news_id = '';
+		if ( is_array( $rev_or_ctx ) && isset( $rev_or_ctx['news_id'] ) ) {
+			$news_id = preg_replace( '/[^0-9]/', '', (string) $rev_or_ctx['news_id'] );
+		}
+		if ( 8 !== strlen( $news_id ) ) {
+			$news_id = str_pad( (string) (int) $post_id, 8, '0', STR_PAD_LEFT );
+		}
 		$rev_for_name = $is_del ? 'del' : (string) (int) $rev;
 
 		$names['xml'] = sprintf( '%s-%s-%s-%s.xml', $date_id, $news_id, $media, $rev_for_name );

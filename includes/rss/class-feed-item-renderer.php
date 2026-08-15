@@ -1236,7 +1236,12 @@ class Cuerda_Feed_Item_Renderer {
 		if ( $csv_content === false ) {
 			return;
 		}
-		$lines   = array_map( 'str_getcsv', explode( "\n", $csv_content ) );
+		$lines   = array_map(
+			static function ( $line ) {
+				return str_getcsv( $line, ',', '"', '' );
+			},
+			explode( "\n", $csv_content )
+		);
 		$headers = array_shift( $lines );
 
 		$matches = array();
@@ -1349,7 +1354,12 @@ class Cuerda_Feed_Item_Renderer {
 			WP_Filesystem();
 		}
 		$csv_content = $wp_filesystem->get_contents( $csv_path );
-		$lines       = array_map( 'str_getcsv', explode( "\n", $csv_content ) );
+		$lines       = array_map(
+			static function ( $line ) {
+				return str_getcsv( $line, ',', '"', '' );
+			},
+			explode( "\n", $csv_content )
+		);
 		$headers     = array_shift( $lines );
 		$matches     = array();
 		foreach ( $lines as $line ) {
@@ -1409,7 +1419,12 @@ class Cuerda_Feed_Item_Renderer {
 			WP_Filesystem();
 		}
 		$csv_content   = $wp_filesystem->get_contents( $csv_path );
-		$lines         = array_map( 'str_getcsv', explode( "\n", $csv_content ) );
+		$lines         = array_map(
+			static function ( $line ) {
+				return str_getcsv( $line, ',', '"', '' );
+			},
+			explode( "\n", $csv_content )
+		);
 		$headers       = array_shift( $lines );
 		$pref_name_map = array();
 		foreach ( $lines as $line ) {
