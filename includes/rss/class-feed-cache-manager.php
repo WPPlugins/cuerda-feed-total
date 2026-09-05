@@ -31,7 +31,31 @@ class Cuerda_Feed_Cache_Manager {
 	 * @return bool
 	 */
 	public static function is_cacheable_isp( $isp ) {
-		return 'lnr' === self::normalize_isp( $isp );
+		return in_array( self::normalize_scope( $isp ), self::cache_scopes(), true );
+	}
+
+	/**
+	 * Build the cache scope for an ISP and optional request variant.
+	 *
+	 * @param string $isp Target ISP key.
+	 * @param string $variant GNF variant.
+	 * @return string Cache scope, or an empty string for unsupported ISPs.
+	 */
+	public static function get_cache_scope( $isp, $variant = 'default' ) {
+		$isp = self::normalize_isp( $isp );
+		if ( 'lnr' === $isp ) {
+			return 'lnr';
+		}
+		if ( 'gnf' !== $isp ) {
+			return '';
+		}
+
+		$variant = sanitize_key( (string) $variant );
+		if ( ! in_array( $variant, array( 'default', 'ggn', 'gnp', 'gst' ), true ) ) {
+			$variant = 'default';
+		}
+
+		return 'gnf_' . $variant;
 	}
 
 	/**
@@ -274,6 +298,26 @@ class Cuerda_Feed_Cache_Manager {
 	}
 
 	/**
+	 * Normalize an ISP or explicit variant scope.
+	 *
+	 * @param mixed $scope Raw cache scope.
+	 * @return string
+	 */
+	private static function normalize_scope( $scope ) {
+		$scope = self::normalize_isp( $scope );
+		return 'gnf' === $scope ? 'gnf_default' : $scope;
+	}
+
+	/**
+	 * Get all supported cache scopes.
+	 *
+	 * @return string[]
+	 */
+	private static function cache_scopes() {
+		return array( 'lnr', 'gnf_default', 'gnf_ggn', 'gnf_gnp', 'gnf_gst' );
+	}
+
+	/**
 	 * Build a cache option name.
 	 *
 	 * @param string $isp Target ISP key.
@@ -283,7 +327,7 @@ class Cuerda_Feed_Cache_Manager {
 	private static function option_name( $isp, $slot ) {
 		return sprintf(
 			'cuerda_feed_cache_%s_%s_%s',
-			self::normalize_isp( $isp ),
+			self::normalize_scope( $isp ),
 			sanitize_key( (string) $slot ),
 			self::VERSION
 		);

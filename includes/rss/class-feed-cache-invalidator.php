@@ -62,7 +62,7 @@ final class Cuerda_Feed_Cache_Invalidator {
 			return;
 		}
 
-		self::mark_lnr_dirty( 'transition_post_status:' . sanitize_key( (string) $post->post_type ) );
+		self::mark_all_dirty( 'transition_post_status:' . sanitize_key( (string) $post->post_type ) );
 	}
 
 	/**
@@ -86,7 +86,7 @@ final class Cuerda_Feed_Cache_Invalidator {
 			return;
 		}
 
-		self::mark_lnr_dirty( 'save_post:' . sanitize_key( (string) $post->post_type ) );
+		self::mark_all_dirty( 'save_post:' . sanitize_key( (string) $post->post_type ) );
 	}
 
 	/**
@@ -124,7 +124,7 @@ final class Cuerda_Feed_Cache_Invalidator {
 			return;
 		}
 
-		self::mark_lnr_dirty( 'before_delete_post:' . sanitize_key( (string) $post->post_type ) );
+		self::mark_all_dirty( 'before_delete_post:' . sanitize_key( (string) $post->post_type ) );
 	}
 
 	/**
@@ -233,7 +233,7 @@ final class Cuerda_Feed_Cache_Invalidator {
 			return;
 		}
 
-		self::mark_lnr_dirty( sanitize_key( (string) $hook_name ) . ':' . sanitize_key( (string) $post->post_type ) );
+		self::mark_all_dirty( sanitize_key( (string) $hook_name ) . ':' . sanitize_key( (string) $post->post_type ) );
 	}
 
 	/**
@@ -253,16 +253,18 @@ final class Cuerda_Feed_Cache_Invalidator {
 		if ( self::is_excluded_meta_key( $meta_key ) ) {
 			return;
 		}
-		if ( ! self::uses_theme_content_template() && ! self::is_relevant_meta_key( $meta_key ) ) {
-			return;
-		}
-
 		$post = get_post( $post_id );
 		if ( ! self::is_target_post( $post ) ) {
 			return;
 		}
 
-		self::mark_lnr_dirty( sanitize_key( (string) $hook_name ) . ':' . sanitize_key( $meta_key ) );
+		$reason = sanitize_key( (string) $hook_name ) . ':' . sanitize_key( $meta_key );
+		if ( self::uses_theme_content_template( 'lnr' ) || self::is_relevant_meta_key( $meta_key, 'lnr' ) ) {
+			self::mark_lnr_dirty( $reason );
+		}
+		if ( self::uses_theme_content_template( 'gnf' ) || self::is_relevant_meta_key( $meta_key, 'gnf' ) ) {
+			self::mark_gnf_dirty( $reason );
+		}
 	}
 
 	/**
@@ -279,16 +281,18 @@ final class Cuerda_Feed_Cache_Invalidator {
 		if ( $object_id <= 0 || '' === $taxonomy ) {
 			return;
 		}
-		if ( ! self::uses_theme_content_template() && ! self::is_relevant_taxonomy( $taxonomy ) ) {
-			return;
-		}
-
 		$post = get_post( $object_id );
 		if ( ! self::is_target_post( $post ) ) {
 			return;
 		}
 
-		self::mark_lnr_dirty( sanitize_key( (string) $hook_name ) . ':' . $taxonomy );
+		$reason = sanitize_key( (string) $hook_name ) . ':' . $taxonomy;
+		if ( self::uses_theme_content_template( 'lnr' ) || self::is_relevant_taxonomy( $taxonomy ) ) {
+			self::mark_lnr_dirty( $reason );
+		}
+		if ( self::uses_theme_content_template( 'gnf' ) || self::is_relevant_taxonomy( $taxonomy ) ) {
+			self::mark_gnf_dirty( $reason );
+		}
 	}
 
 	/**
@@ -300,11 +304,14 @@ final class Cuerda_Feed_Cache_Invalidator {
 	 */
 	private static function mark_dirty_for_option( $option, $hook_name ) {
 		$option = sanitize_key( (string) $option );
-		if ( ! self::is_relevant_option( $option ) ) {
-			return;
+		$reason = sanitize_key( (string) $hook_name ) . ':' . $option;
+		if ( 0 === strpos( $option, 'cuerda_total_' ) ) {
+			self::mark_all_dirty( $reason );
+		} elseif ( 0 === strpos( $option, 'cuerda_lnr_' ) ) {
+			self::mark_lnr_dirty( $reason );
+		} elseif ( 0 === strpos( $option, 'cuerda_gnf_' ) ) {
+			self::mark_gnf_dirty( $reason );
 		}
-
-		self::mark_lnr_dirty( sanitize_key( (string) $hook_name ) . ':' . $option );
 	}
 
 	/**
@@ -368,17 +375,6 @@ final class Cuerda_Feed_Cache_Invalidator {
 	}
 
 	/**
-	 * Check whether an option name can affect the LNR feed.
-	 *
-	 * @param string $option Option name.
-	 * @return bool
-	 */
-	private static function is_relevant_option( $option ) {
-		return 0 === strpos( $option, 'cuerda_total_' )
-			|| 0 === strpos( $option, 'cuerda_lnr_' );
-	}
-
-	/**
 	 * Check whether a taxonomy can affect LNR related links.
 	 *
 	 * @param string $taxonomy Taxonomy slug.
@@ -415,12 +411,14 @@ final class Cuerda_Feed_Cache_Invalidator {
 	}
 
 	/**
-	 * Check whether LNR uses the theme content template.
+	 * Check whether an ISP uses the theme content template.
 	 *
+	 * @param string $isp Target ISP key.
 	 * @return bool
 	 */
-	private static function uses_theme_content_template() {
-		$value = get_option( 'cuerda_lnr_content_source', 'post_content' );
+	private static function uses_theme_content_template( $isp ) {
+		$isp   = sanitize_key( (string) $isp );
+		$value = get_option( 'cuerda_' . $isp . '_content_source', 'post_content' );
 		if ( function_exists( 'cuerda_sanitize_content_source' ) ) {
 			$value = cuerda_sanitize_content_source( $value );
 		}
@@ -429,27 +427,30 @@ final class Cuerda_Feed_Cache_Invalidator {
 	}
 
 	/**
-	 * Check whether a meta key is known to affect LNR feed output.
+	 * Check whether a meta key is known to affect an ISP feed output.
 	 *
 	 * @param string $meta_key Meta key.
+	 * @param string $isp Target ISP key.
 	 * @return bool
 	 */
-	private static function is_relevant_meta_key( $meta_key ) {
-		return in_array( (string) $meta_key, self::relevant_meta_keys(), true );
+	private static function is_relevant_meta_key( $meta_key, $isp ) {
+		return in_array( (string) $meta_key, self::relevant_meta_keys( $isp ), true );
 	}
 
 	/**
-	 * Get the whitelisted post meta keys that can affect the LNR feed.
+	 * Get the whitelisted post meta keys that can affect an ISP feed.
 	 *
+	 * @param string $isp Target ISP key.
 	 * @return string[]
 	 */
-	private static function relevant_meta_keys() {
+	private static function relevant_meta_keys( $isp ) {
+		$isp  = sanitize_key( (string) $isp );
 		$keys = array(
 			'_thumbnail_id',
-			'_cuerda_post_exclude_lnr',
+			'_cuerda_post_exclude_' . $isp,
 		);
 
-		foreach ( self::configured_lnr_meta_key_options() as $option_name ) {
+		foreach ( self::configured_meta_key_options( $isp ) as $option_name ) {
 			$value = get_option( $option_name, '' );
 			if ( is_array( $value ) ) {
 				$value = reset( $value );
@@ -466,17 +467,30 @@ final class Cuerda_Feed_Cache_Invalidator {
 	}
 
 	/**
-	 * Get option names whose values are post meta keys used by LNR output.
+	 * Get option names whose values are post meta keys used by an ISP output.
 	 *
+	 * @param string $isp Target ISP key.
 	 * @return string[]
 	 */
-	private static function configured_lnr_meta_key_options() {
+	private static function configured_meta_key_options( $isp ) {
+		$isp = sanitize_key( (string) $isp );
 		return array(
 			'cuerda_total_cf_youtube',
-			'cuerda_lnr_cf_tailoutput',
-			'cuerda_lnr_cf_creator',
-			'cuerda_lnr_cf_creator_url',
+			'cuerda_' . $isp . '_cf_tailoutput',
+			'cuerda_' . $isp . '_cf_creator',
+			'cuerda_' . $isp . '_cf_creator_url',
 		);
+	}
+
+	/**
+	 * Mark both cacheable feeds dirty.
+	 *
+	 * @param string $reason Dirty reason.
+	 * @return void
+	 */
+	private static function mark_all_dirty( $reason ) {
+		self::mark_lnr_dirty( $reason );
+		self::mark_gnf_dirty( $reason );
 	}
 
 	/**
@@ -486,15 +500,37 @@ final class Cuerda_Feed_Cache_Invalidator {
 	 * @return void
 	 */
 	private static function mark_lnr_dirty( $reason ) {
+		self::load_cache_manager();
+		if ( class_exists( 'Cuerda_Feed_Cache_Manager' ) ) {
+			Cuerda_Feed_Cache_Manager::mark_dirty( 'lnr', $reason );
+		}
+	}
+
+	/**
+	 * Mark every GNF variant dirty.
+	 *
+	 * @param string $reason Dirty reason.
+	 * @return void
+	 */
+	private static function mark_gnf_dirty( $reason ) {
+		self::load_cache_manager();
+		if ( ! class_exists( 'Cuerda_Feed_Cache_Manager' ) ) {
+			return;
+		}
+
+		foreach ( array( 'default', 'ggn', 'gnp', 'gst' ) as $variant ) {
+			$scope = Cuerda_Feed_Cache_Manager::get_cache_scope( 'gnf', $variant );
+			Cuerda_Feed_Cache_Manager::mark_dirty( $scope, $reason );
+		}
+	}
+
+	/** Load the cache manager when needed. */
+	private static function load_cache_manager() {
 		if ( ! class_exists( 'Cuerda_Feed_Cache_Manager' ) ) {
 			$file = __DIR__ . '/class-feed-cache-manager.php';
 			if ( file_exists( $file ) ) {
 				require_once $file;
 			}
-		}
-
-		if ( class_exists( 'Cuerda_Feed_Cache_Manager' ) ) {
-			Cuerda_Feed_Cache_Manager::mark_dirty( 'lnr', $reason );
 		}
 	}
 }

@@ -1,36 +1,43 @@
 === Cuerda-Feed-total ===
 
 Contributors: cuerda
-Tags: rss, feed, media, cuerda, newsfeed
+Tags: feed, media, newsfeed, rss, syndication
 Requires at least: 5.8
-Tested up to: 7.0
-Stable tag: 4.0.37
+Tested up to: 7.1
+Stable tag: 4.0.38
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Requires PHP: 7.4
 
-WordPress plugin that generates RSS feeds for automated content distribution to Yahoo! News, LINE NEWS, Gunosy, SmartNews, and more.
+WordPress plugin that generates distribution data for automated content distribution to Yahoo! News, LINE NEWS, Gunosy, SmartNews, and more.
 
 == Description ==
 
-Cuerda-Feed-total is a powerful tool for media companies to distribute content from a WordPress site to multiple news portals.
-It eliminates the need to develop separate RSS feeds for each partner’s specifications and makes automated content distribution simple.
+Cuerda-Feed-total is a plugin for media organizations that generates and manages RSS/XML and other distribution data in accordance with the specifications of news distribution destinations such as Yahoo! News, LINE NEWS, SmartNews, and Gunosy.
 
-To start using this plugin, first apply for a free trial license:
-Trial Application Form: https://cuerda.org/trial_form/
+Publishing, updates, and withdrawals are automatically reflected in the data for each distribution destination. Distribution can be configured by category, tag, author, or individual post, reducing the need to develop separate RSS/XML feeds and distribution processes for each destination.
+
+Installing this plugin alone does not start distribution to any media service. Before use, you must complete the required contract and review process with the intended distribution destination and obtain its distribution specifications.
+
+[View features and pricing for external distribution](https://cuerda.org/plugin/)
+
+To try features for external distribution destinations, first apply for a free trial license:
+[Apply for a free trial](https://cuerda.org/trial_form/)
 
 After we review your application, we will issue a trial license and send you a guidance email within 1–3 business days.
 The trial period is valid until the end of the month following the issue date (JST 23:59:59).
-After the trial period ends, distribution-related features will be disabled unless a paid license is activated.
+RSS 2.0 feed generation remains available without a license.
 
-To continue using the plugin after the trial, apply for a paid license:
+Features for external distribution destinations such as Yahoo! News, LINE NEWS, SmartNews, and Gunosy require the corresponding license. You can try these features during the free trial period, and RSS 2.0 feed generation remains available after the trial ends.
+
+To continue using features for licensed external distribution destinations after the trial, apply for a paid license:
 Paid License Application Form: https://cuerda.org/paid_form/
 
 A paid contract is established when Cuerda reviews your application and activates the license (it is not auto-accepted upon form submission).
 Billing is monthly in arrears (month-end closing, payment due by the end of the following month).
 
 For an overview of the full process, see:
-License purchase guide: https://cuerda.org/license/
+[See how to purchase a license](https://cuerda.org/license/)
 
 Supported media:
 * Yahoo! News（JAPAN）
@@ -63,11 +70,11 @@ Scheduled license refresh events are also removed during uninstall.
 
 == Features ==
 
-- Complies with the RSS feed specifications required by each media partner
+- Generates RSS/XML and other distribution data that complies with each media partner's specifications
 - Automatically transforms post content into the required format for each partner
 - Configure inclusion/exclusion rules per category, tag, or author
 - Automatic related article links
-- New posts, updates, and deletions are automatically reflected in partner feeds
+- New posts, updates, and withdrawals are automatically reflected in distribution data
 - Parses post content to output standard regional codes
 - Automatically distributes featured images set in posts
 - Many other configuration options available
@@ -79,18 +86,19 @@ Scheduled license refresh events are also removed during uninstall.
 1. Go to the **Plugins** page in the WordPress admin and click **Add New**.
 2. Enter “Cuerda-Feed-total” in the search box and click **Install**.
 3. After installation, click **Activate**.
-4. Apply for a free trial license: https://cuerda.org/trial_form/
-5. After you receive confirmation that the trial license has been issued, the plugin’s distribution features become available.
+4. [Apply for a free trial](https://cuerda.org/trial_form/)
+5. After you receive confirmation that the trial license has been issued, features for licensed external distribution destinations become available. RSS 2.0 feed generation is available without a license.
 6. From the WordPress admin, go to **Settings → Cuerda Feed Settings** to start configuration.
-7. To continue after the trial, apply for a paid license: https://cuerda.org/paid_form/
+7. To continue using features for licensed external distribution destinations after the trial, apply for a paid license: https://cuerda.org/paid_form/
 
 == Frequently Asked Questions ==
 
 = How do I start using the plugin? =
 1) Install and activate the plugin.
-2) Apply for a free trial license:
-   https://cuerda.org/trial_form/
+2) To try features for external distribution destinations, [Apply for a free trial](https://cuerda.org/trial_form/)
 3) After we review your application, we will issue a trial license (usually within 1–3 business days).
+
+RSS 2.0 feed generation is available without applying for a trial license.
 
 = What information is required for the trial application? =
 - Contact email address
@@ -104,15 +112,15 @@ Scheduled license refresh events are also removed during uninstall.
 
 = Why is an application required? =
 It authorizes license validation for the specified domain and enables access to the external Cuerda management server.
-This is required to use Cuerda-Feed-total’s distribution features.
+This is required to use Cuerda-Feed-total’s features for licensed external distribution destinations.
 
 = Is this plugin paid? =
-Yes. Cuerda-Feed-total is a monthly paid license service.
-You can start with a free trial, and a paid license is required for continued use after the trial ends.
+RSS 2.0 feed generation is available without a license and can be used continuously.
+A corresponding paid license is required to continue using features for external distribution destinations such as Yahoo! News, LINE NEWS, SmartNews, and Gunosy after the free trial ends.
 
 = Can I use it for free? =
 Yes. The trial license is free until the end of the month following the license issue date (JST 23:59:59).
-After that, distribution-related features will be disabled unless a paid license is activated.
+After that, features for external distribution destinations require the corresponding paid license. RSS 2.0 feed generation remains available without a license.
 
 = When does billing start? =
 Billing start depends on when the paid license is activated:
@@ -131,7 +139,7 @@ The development site must be access-restricted (e.g., IP restriction or Basic Au
 If you push content to external partners from the development environment, use only the partner’s designated test FTP accounts and Cuerda pre-verification FTP accounts (do not use production FTP accounts).
 
 = What happens when the trial ends or the license becomes inactive? =
-Distribution-related features will be disabled.
+Features for external distribution destinations such as Yahoo! News, LINE NEWS, SmartNews, and Gunosy will require the corresponding license. RSS 2.0 feed generation remains available without a license.
 You can still access the admin settings screens to check the license status and review configuration.
 
 = Can I use it for a short period or cancel midway? =
@@ -173,6 +181,10 @@ The following free support is available by email or online meeting (Japanese onl
 3. Post edit screen – distribution control
 
 == Changelog ==
+
+= 4.0.38 =
+* Added RSS feed generation caching for Gunosy, NewsPass, and au Service Today to reduce repeated feed generation load.
+<!-- グノシー、ニュースパス、auサービスToday向けRSSフィードに生成結果キャッシュを追加し、繰り返しアクセス時のフィード生成負荷を軽減しました。 -->
 
 = 4.0.37 =
 * Added automatic JPEG normalization for Yahoo! News featured images and aligned YNF article/image filenames with the Yahoo! News standard format.
@@ -314,18 +326,18 @@ https://cuerda.org/changelog/
 
 == License ==
 
-Cuerda-Feed-total requires a license (free trial available).
+RSS 2.0 feed generation is available without a license and can be used continuously.
+Features for external distribution destinations such as Yahoo! News, LINE NEWS, SmartNews, and Gunosy require the corresponding license (free trial available).
 
-Start with a free trial application:
-https://cuerda.org/trial_form/
+[Apply for a free trial](https://cuerda.org/trial_form/)
 
 After review, we will issue a trial license and notify you by email within 1–3 business days.
 The trial is valid until the end of the month following the issue date (JST 23:59:59).
-After the trial ends, distribution-related features will be disabled unless a paid license is activated.
+After the trial ends, features for external distribution destinations require the corresponding paid license. RSS 2.0 feed generation remains available without a license.
 
-To continue using the plugin after the trial, apply for a paid license:
+To continue using features for licensed external distribution destinations after the trial, apply for a paid license:
 Paid License Application Form: https://cuerda.org/paid_form/
 
 A paid contract is established when Cuerda reviews the application and activates the license (not auto-accepted upon form submission).
 For details, see:
-https://cuerda.org/license/
+[See how to purchase a license](https://cuerda.org/license/)

@@ -76,20 +76,22 @@ class Cuerda_Total_Feed_Generator_Wrapper {
 		$cacheable = ! self::is_cache_bypass_request()
 			&& self::load_cache_manager()
 			&& \Cuerda_Feed_Cache_Manager::is_cacheable_isp( $this->isp );
+		$variant   = 'gnf' === $this->isp ? Cuerda_Feed_Request_Context::get_gnf_variant() : '';
+		$scope     = $cacheable ? \Cuerda_Feed_Cache_Manager::get_cache_scope( $this->isp, $variant ) : '';
 		$lock      = false;
 		if ( $cacheable ) {
-			$snapshot = \Cuerda_Feed_Cache_Manager::get_snapshot( $this->isp );
+			$snapshot = \Cuerda_Feed_Cache_Manager::get_snapshot( $scope );
 			if ( false !== $snapshot ) {
-				self::send_cache_headers( 'HIT', $this->isp );
+				self::send_cache_headers( 'HIT', $this->isp, $variant );
 				echo $snapshot; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Cached XML was generated internally by the feed renderer.
 				return;
 			}
 
-			$lock = \Cuerda_Feed_Cache_Manager::acquire_lock( $this->isp );
+			$lock = \Cuerda_Feed_Cache_Manager::acquire_lock( $scope );
 			if ( false === $lock ) {
-				$stale = \Cuerda_Feed_Cache_Manager::get_stale_snapshot( $this->isp );
+				$stale = \Cuerda_Feed_Cache_Manager::get_stale_snapshot( $scope );
 				if ( false !== $stale ) {
-					self::send_cache_headers( 'STALE', $this->isp );
+					self::send_cache_headers( 'STALE', $this->isp, $variant );
 					echo $stale; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Cached XML was generated internally by the feed renderer.
 					return;
 				}
@@ -99,18 +101,18 @@ class Cuerda_Total_Feed_Generator_Wrapper {
 		// Fallback: Base generator (echoes XML)
 		require_once __DIR__ . '/class-feed-generator-base.php';
 		$generator = new \Cuerda_Total_Feed_Generator_Base( $this->isp, $this->config );
-		if ( 'lnr' === $this->isp ) {
+		if ( $cacheable ) {
 			Cuerda_Content_Template::reset_execution_error();
 		}
 
 		if ( $cacheable && false !== $lock ) {
-			self::send_cache_headers( 'MISS', $this->isp );
+			self::send_cache_headers( 'MISS', $this->isp, $variant );
 			ob_start();
 			try {
 				$generator->generate();
 				$xml = ob_get_clean();
-				if ( 'lnr' !== $this->isp || ! Cuerda_Content_Template::has_execution_error() ) {
-					\Cuerda_Feed_Cache_Manager::save_snapshot( $this->isp, $xml );
+				if ( ! Cuerda_Content_Template::has_execution_error() ) {
+					\Cuerda_Feed_Cache_Manager::save_snapshot( $scope, $xml );
 				}
 				echo $xml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- XML was generated internally by the feed renderer.
 			} catch ( \Throwable $e ) {
@@ -120,13 +122,13 @@ class Cuerda_Total_Feed_Generator_Wrapper {
 				}
 				throw $e;
 			} finally {
-				\Cuerda_Feed_Cache_Manager::release_lock( $this->isp, $lock );
+				\Cuerda_Feed_Cache_Manager::release_lock( $scope, $lock );
 			}
 			return;
 		}
 
 		if ( $cacheable ) {
-			self::send_cache_headers( 'MISS', $this->isp );
+			self::send_cache_headers( 'MISS', $this->isp, $variant );
 		}
 
 		$generator->generate();
@@ -172,9 +174,10 @@ class Cuerda_Total_Feed_Generator_Wrapper {
 	 *
 	 * @param string $status Cache status label.
 	 * @param string $isp Target ISP key.
+	 * @param string $variant Optional GNF service variant.
 	 * @return void
 	 */
-	protected static function send_cache_headers( $status, $isp ) {
+	protected static function send_cache_headers( $status, $isp, $variant = '' ) {
 		if ( headers_sent() ) {
 			return;
 		}
@@ -186,6 +189,9 @@ class Cuerda_Total_Feed_Generator_Wrapper {
 
 		header( 'X-Cuerda-Feed-Cache: ' . $status );
 		header( 'X-Cuerda-Feed-Cache-Isp: ' . sanitize_key( (string) $isp ) );
+		if ( 'gnf' === sanitize_key( (string) $isp ) ) {
+			header( 'X-Cuerda-Feed-Cache-Variant: ' . sanitize_key( (string) $variant ) );
+		}
 	}
 
 	/**

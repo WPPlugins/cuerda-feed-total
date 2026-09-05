@@ -788,8 +788,8 @@ class Cuerda_Feed_Query_Builder {
 	 * @return int[] 追加で除外するタグ ID の配列。
 	 */
 	private static function get_gnf_service_specific_tag_not_in( $isp_key ) {
-		$service = self::detect_gnf_service_variant();
-		if ( '' === $service ) {
+		$service = Cuerda_Feed_Request_Context::get_gnf_variant();
+		if ( 'default' === $service ) {
 			return array();
 		}
 
@@ -812,41 +812,6 @@ class Cuerda_Feed_Query_Builder {
 		}
 
 		return array_map( 'intval', (array) $ids );
-	}
-
-	/**
-	 * どの Gunosy サービスからのアクセスかを判定する。
-	 *
-	 * Ver3 と同様、
-	 *   - 本番では HTTP_USER_AGENT を優先
-	 *   - 手動テスト用に ?ggn / ?gnp / ?gst のクエリパラメータも利用
-	 *
-	 * @return string 'ggn' | 'gnp' | 'gst' | '' （判定不能時は空文字）
-	 */
-	private static function detect_gnf_service_variant() {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- フィードは読み取り専用エンドポイント。
-		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
-
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- フィードは読み取り専用エンドポイント。
-		$has_ggn = isset( $_GET['ggn'] );
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- フィードは読み取り専用エンドポイント。
-		$has_gnp = isset( $_GET['gnp'] );
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- フィードは読み取り専用エンドポイント。
-		$has_gst = isset( $_GET['gst'] );
-
-		if ( $has_ggn || false !== strpos( $ua, 'Gunosy/1.0' ) ) {
-			return 'ggn';
-		}
-
-		if ( $has_gnp || false !== strpos( $ua, 'Gunosy-Newspass/1.0' ) ) {
-			return 'gnp';
-		}
-
-		if ( $has_gst || false !== strpos( $ua, 'Gunosy-Servicetoday/1.0' ) ) {
-			return 'gst';
-		}
-
-		return '';
 	}
 
 		/**
