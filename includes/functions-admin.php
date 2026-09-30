@@ -52,6 +52,10 @@ function cuerda_get_admin_basic_option_definitions() {
  */
 function cuerda_get_admin_option_definitions() {
 	return array(
+		'post_exclude_default'      => array(
+			'type'      => 'radio',
+			'list_type' => null,
+		),
 		'title'                     => array(
 			'type'      => 'text',
 			'list_type' => null,

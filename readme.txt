@@ -4,7 +4,7 @@ Contributors: cuerda
 Tags: feed, media, newsfeed, rss, syndication
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 4.0.38
+Stable tag: 4.0.39
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Requires PHP: 7.4
@@ -181,6 +181,12 @@ The following free support is available by email or online meeting (Japanese onl
 3. Post edit screen – distribution control
 
 == Changelog ==
+
+= 4.0.39 =
+* Fixed an issue where post-level distribution settings could be unintentionally changed during previews or certain REST-based save operations.
+<!-- プレビューや一部のREST経由の保存処理によって、投稿別の配信設定が意図せず変更される可能性がある問題を修正しました。 -->
+* Added a per-destination setting to choose whether newly created posts are distributed by default.
+<!-- 配信先ごとに、新規投稿をデフォルトで配信するか配信しないかを設定できる機能を追加しました。 -->
 
 = 4.0.38 =
 * Added RSS feed generation caching for Gunosy, NewsPass, and au Service Today to reduce repeated feed generation load.

@@ -176,6 +176,7 @@ function cuerda_get_distribution_targets_all() {
 	static $targets = null;
 	if ( $targets === null ) {
 		$targets = array(
+			'post_exclude_default'      => array( 'def', 'ynf', 'yjt', 'goo', 'dcm', 'spb', 'snf', 'gnf', 'lnr', 'ldn', 'isn', 'ant', 'trl' ),
 			'title'                     => array( 'def', 'ynf', 'yjt', 'goo', 'dcm', 'spb', 'snf', 'gnf', 'lnr', 'ldn', 'isn', 'ant', 'trl' ),
 			'blogdescription'           => array( 'def', 'yjt', 'goo', 'dcm', 'spb', 'snf', 'gnf', 'lnr', 'ldn', 'isn', 'ant', 'trl' ),
 			'after_date'                => array( 'def', 'yjt', 'goo', 'dcm', 'spb', 'snf', 'gnf', 'lnr', 'ldn', 'isn', 'ant', 'trl' ),
@@ -319,6 +320,14 @@ function cuerda_get_general_settings( $code ) {
 		'post_ctrl_default_label'                 => __( 'Show distribution controls in the post editor', 'cuerda-feed-total' ),
 		'post_ctrl_default_info1'                 => __( 'When checked, a distribution control panel appears in the post editor sidebar, allowing you to enable or disable distribution for each destination.', 'cuerda-feed-total' ),
 		'post_ctrl_default_unit'                  => __( 'Show', 'cuerda-feed-total' ),
+
+		'post_exclude_default_default_label'      => __( 'Default distribution for new posts', 'cuerda-feed-total' ),
+		'post_exclude_default_default_info1'      => __( 'This setting is applied only once when a new post is created. Existing posts and drafts are not affected.', 'cuerda-feed-total' ),
+		'post_exclude_default_default_info2'      => __( 'Even when distribution is enabled by default, other distribution conditions such as categories still apply.', 'cuerda-feed-total' ),
+		'post_exclude_default_options'            => array(
+			'0' => __( 'Distribute by default', 'cuerda-feed-total' ),
+			'1' => __( 'Do not distribute by default', 'cuerda-feed-total' ),
+		),
 
 		// YouTube 用のカスタムフィールド名
 		'cf_youtube_default_label'                => __( 'Custom field name for YouTube', 'cuerda-feed-total' ),

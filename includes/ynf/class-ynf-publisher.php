@@ -100,6 +100,11 @@ if ( ! class_exists( 'Cuerda_YNF_Publisher' ) ) :
 
 			$post_id = (int) $post->ID;
 
+			// A direct INSERT -> publish must wait for its distribution defaults/REST choices.
+			if ( 'new' === $old && 'publish' === $new && Cuerda_Post_Ctrl_Storage::defer_new_publish( $post ) ) {
+				return;
+			}
+
 			// 投稿/自動保存/リビジョン除外
 			if ( wp_is_post_autosave( $post_id ) || wp_is_post_revision( $post_id ) ) {
 				return;

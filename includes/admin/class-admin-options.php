@@ -64,6 +64,7 @@ class Cuerda_Feed_Admin_Options {
 	private static function get_sanitize_callback( $option_suffix, $type ) {
 		// オプション名ごとに特別なサニタイズ関数を指定
 		$custom_map = array(
+			'post_exclude_default'      => 'cuerda_sanitize_post_exclude_default',
 			'content_source'            => 'cuerda_sanitize_content_source',
 			'ftp_password'              => 'cuerda_sanitize_password',
 			'ldap_pass'                 => 'cuerda_sanitize_password',
@@ -324,7 +325,7 @@ class Cuerda_Feed_Admin_Options {
 	 */
 	public static function render_radio_field( $code, $option_suffix, $general_settings ) {
 		$option_name = 'cuerda_' . esc_attr( $code ) . '_' . $option_suffix;
-		$saved_value = get_option( $option_name, '' );
+		$saved_value = get_option( $option_name, 'post_exclude_default' === $option_suffix ? '0' : '' );
 		$label       = $general_settings[ $option_suffix . '_default_label' ] ?? '';
 		$info1       = $general_settings[ $option_suffix . '_default_info1' ] ?? '';
 		$info2       = $general_settings[ $option_suffix . '_default_info2' ] ?? '';

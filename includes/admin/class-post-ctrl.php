@@ -16,6 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/class-post-ctrl-storage.php';
+
 /**
  * Post distribution control (ISP exclude) class.
  */
@@ -38,8 +40,7 @@ final class Cuerda_Post_Ctrl {
 					// REST メタはこのリクエストから有効化（is_admin() 依存にしない／遅延させない）
 					self::register_post_meta_for_rest();
 
-					// REST 経由保存の最後に、受け取った meta を DB へ確定同期（他フックより後に実行）
-					add_action( 'rest_after_insert_post', array( __CLASS__, 'sync_rest_meta_to_db' ), 999, 2 );
+					// REST persistence is registered per configured post type by the storage class.
 
 					if ( is_admin() ) {
 						// メタボックス（必要なら Classic でも表示）
@@ -174,7 +175,7 @@ final class Cuerda_Post_Ctrl {
 	 * @return void
 	 */
 	public static function add_metabox( $post_type, $post ) {
-		if ( ! ( $post instanceof \WP_Post ) ) {
+		if ( ! ( $post instanceof \WP_Post ) || ! in_array( $post_type, cuerda_get_total_post_types_option(), true ) ) {
 			return;
 		}
 
@@ -229,6 +230,7 @@ final class Cuerda_Post_Ctrl {
 			$val   = (int) get_post_meta( (int) $post->ID, $key, true ); // 1: 除外
 			$label = self::get_isp_display_name( $isp );
 			echo '<label style="display:block;margin:4px 0;">';
+			echo '<input type="hidden" name="cuerda_post_exclude[' . esc_attr( $isp ) . ']" value="0" />';
 			echo '<input type="checkbox" name="cuerda_post_exclude[' . esc_attr( $isp ) . ']" value="1" ' . checked( 1, $val, false ) . ' />';
 			echo ' ' . esc_html( $label );
 			echo '</label>';
@@ -244,6 +246,11 @@ final class Cuerda_Post_Ctrl {
 	 * @return void
 	 */
 	public static function save( $post_id, $post ) {
+		if ( ! ( $post instanceof WP_Post ) || ! in_array( $post->post_type, cuerda_get_total_post_types_option(), true )
+			|| ( defined( 'REST_REQUEST' ) && REST_REQUEST )
+			|| ( isset( $_POST['wp-preview'] ) && 'dopreview' === $_POST['wp-preview'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Read-only preview exclusion before nonce verification.
+			return;
+		}
 		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
 			return;
 		}
@@ -283,24 +290,14 @@ final class Cuerda_Post_Ctrl {
 				continue;
 			}
 
-			// 値は '1' かどうかだけを見る（それ以外は OFF 扱い）
-			$val           = is_scalar( $val ) ? (string) $val : '';
-			$flags[ $isp ] = ( '1' === $val ) ? 1 : 0;
-		}
-
-		foreach ( $slugs as $isp ) {
-			$key = self::get_meta_key( $isp );
-			if ( '' === $key ) {
-				continue;
-			}
-			$on = isset( $flags[ $isp ] ) ? ( 1 === (int) $flags[ $isp ] ) : false;
-
-			if ( $on ) {
-				update_post_meta( $post_id, $key, '1' );
-			} else {
-				delete_post_meta( $post_id, $key );
+			// Hidden input の '0' とチェック済みの '1' だけを明示指定として扱う。
+			$val = is_scalar( $val ) ? (string) $val : '';
+			if ( in_array( $isp, $slugs, true ) && in_array( $val, array( '0', '1' ), true ) ) {
+				$flags[ $isp ] = '1' === $val;
 			}
 		}
+
+		Cuerda_Post_Ctrl_Storage::write( $post_id, $flags );
 	}
 
 	/**
@@ -330,8 +327,8 @@ final class Cuerda_Post_Ctrl {
 					'type'              => 'boolean',
 					'single'            => true,
 					'show_in_rest'      => true,
-					'auth_callback'     => static function () {
-						return current_user_can( 'edit_posts' );
+					'auth_callback'     => static function ( $allowed, $meta_key, $post_id ) {
+						return current_user_can( 'edit_post', $post_id );
 					},
 					'sanitize_callback' => static function ( $value ) {
 						return (bool) $value;
@@ -351,11 +348,22 @@ final class Cuerda_Post_Ctrl {
 		if ( 'post.php' !== $hook && 'post-new.php' !== $hook ) {
 			return;
 		}
-
+		$screen = get_current_screen();
+		if ( ! $screen || ! $screen->is_block_editor() || ! in_array( $screen->post_type, cuerda_get_total_post_types_option(), true ) ) {
+			return;
+		}
 		$slugs = self::get_isp_slugs();
 		if ( empty( $slugs ) ) {
 			return;
 		} // 有効ISPが無ければパネル不要
+
+		wp_enqueue_script(
+			'cuerda-post-ctrl-preview',
+			plugins_url( '../../assets/js/cuerda-post-ctrl-preview.js', __FILE__ ),
+			array( 'wp-api-fetch', 'wp-data', 'wp-hooks', 'wp-editor' ),
+			(string) filemtime( __DIR__ . '/../../assets/js/cuerda-post-ctrl-preview.js' ),
+			true
+		);
 
 		$labels = array();
 		foreach ( $slugs as $isp ) {
@@ -395,7 +403,7 @@ final class Cuerda_Post_Ctrl {
 
 			. 'function syncClassicFromMeta(){'
 			. ' const meta=wp.data.select("core/editor").getEditedPostAttribute("meta")||{};'
-			. ' document.querySelectorAll(\'input[name^="cuerda_post_exclude["]\').forEach(function(box){'
+			. ' document.querySelectorAll(\'input[type="checkbox"][name^="cuerda_post_exclude["]\').forEach(function(box){'
 			. '  const m=box.name.match(/\\[(.+?)\\]/); if(!m){return;}'
 			. '  const isp=m[1]; const desired=!!meta["_cuerda_post_exclude_"+isp];'
 			. '  if(box.checked!==desired){ box.checked=desired; }'
@@ -403,7 +411,7 @@ final class Cuerda_Post_Ctrl {
 			. '}'
 
 			. 'function wireClassic(){'
-			. ' document.querySelectorAll(\'input[name^="cuerda_post_exclude["]\').forEach(function(box){'
+			. ' document.querySelectorAll(\'input[type="checkbox"][name^="cuerda_post_exclude["]\').forEach(function(box){'
 			. '  box.addEventListener("change",function(e){'
 			. '   const m=e.target.name.match(/\\[(.+?)\\]/); if(!m){return;}'
 			. '   setMetaKey(m[1], e.target.checked);'
@@ -439,60 +447,14 @@ final class Cuerda_Post_Ctrl {
 	}
 
 	/**
-	 * REST 保存後に meta を DB に同期する。
-	 *
-	 * - Block Editor からの保存（REST 経由）時、meta は REST リクエストで渡される。
-	 * - このメソッドは rest_after_insert_post で呼ばれ、REST リクエストに含まれる meta を DB へ反映する。
+	 * Compatibility entry point for validated REST choices.
+	 * REST hooks now use Cuerda_Post_Ctrl_Storage for every configured post type.
 	 *
 	 * @param \WP_Post         $post    Post object.
 	 * @param \WP_REST_Request $request Request object.
 	 */
 	public static function sync_rest_meta_to_db( $post, $request ) {
-		if ( ! ( $post instanceof \WP_Post ) ) {
-			return;
-		}
-		if ( ! ( $request instanceof \WP_REST_Request ) ) {
-			return;
-		}
-
-		$slugs = self::get_isp_slugs();
-		if ( empty( $slugs ) ) {
-			return;
-		}
-
-		$meta = $request->get_param( 'meta' );
-		if ( ! is_array( $meta ) ) {
-			$meta = array();
-		}
-
-		$post_id = (int) $post->ID;
-
-		foreach ( $slugs as $isp ) {
-			$key = self::get_meta_key( $isp );
-			if ( '' === $key ) {
-				continue;
-			}
-
-			// RESTメタは boolean として届く想定（truthyなら ON）
-			$new_on = isset( $meta[ $key ] ) ? (bool) $meta[ $key ] : false;
-			$old_on = ( get_post_meta( $post_id, $key, true ) === '1' );
-
-			// 保存（ON は '1' を保存、OFF はメタ削除）
-			if ( $new_on ) {
-				update_post_meta( $post_id, $key, '1' );
-			} else {
-				delete_post_meta( $post_id, $key );
-			}
-
-			// 変化があれば：リビジョン（削除マーキング）＋ タッチ
-			if ( $old_on !== $new_on && function_exists( 'cuerda_mark_revision_status_for_post_ctrl' ) ) {
-				cuerda_mark_revision_status_for_post_ctrl(
-					$post_id,
-					$isp,
-					$new_on
-				);
-			}
-		}
+		Cuerda_Post_Ctrl_Storage::save_rest( $post, $request, false );
 	}
 }
 

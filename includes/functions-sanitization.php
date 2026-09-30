@@ -163,6 +163,16 @@ function cuerda_sanitize_radio( $input ) {
 }
 
 /**
+ * Sanitize the initial post exclusion choice; missing/invalid means distribute.
+ *
+ * @param mixed $input Submitted value.
+ * @return string
+ */
+function cuerda_sanitize_post_exclude_default( $input ) {
+	return '1' === $input ? '1' : '0';
+}
+
+/**
  * Sanitize the RSS content source setting.
  *
  * @param mixed $input Submitted value.

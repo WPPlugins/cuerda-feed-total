@@ -3,7 +3,7 @@
  * Plugin Name:       Cuerda-Feed-total
  * Plugin URI:        https://cuerda.org/
  * Description:       This is an RSS feed plugin for external distribution of media content.
- * Version:           4.0.38
+ * Version:           4.0.39
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Kimiya Watabe / cuerda
@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 // Constants
 // -----------------------------------------------------------------------------
 if ( ! defined( 'CUERDA_FEED_TOTAL_VERSION' ) ) {
-	define( 'CUERDA_FEED_TOTAL_VERSION', '4.0.38' );
+	define( 'CUERDA_FEED_TOTAL_VERSION', '4.0.39' );
 }
 if ( ! defined( 'CUERDA_FEED_TOTAL_FILE' ) ) {
 	define( 'CUERDA_FEED_TOTAL_FILE', __FILE__ );
