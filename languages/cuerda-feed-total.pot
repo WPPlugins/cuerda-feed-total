@@ -2,17 +2,74 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Cuerda-Feed-total 4.0.38\n"
+"Project-Id-Version: Cuerda-Feed-total 4.0.40\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/cuerda-feed-total\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-07-30T06:08:42+00:00\n"
+"POT-Creation-Date: 2026-10-02T12:12:46+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cuerda-feed-total\n"
+
+#: includes/functions-utils.php
+msgid "Multiple paragraphs and images"
+msgstr ""
+
+#: includes/functions-utils.php
+msgid "Enable heading-based paragraphs and body images for Yahoo! News."
+msgstr ""
+
+#: includes/functions-utils.php
+msgid "Do not use"
+msgstr ""
+
+#: includes/functions-utils.php
+msgid "Use"
+msgstr ""
+
+#: includes/functions-utils.php
+msgid "Heading used to separate paragraphs"
+msgstr ""
+
+#: includes/functions-utils.php
+msgid "Only the selected heading starts a new paragraph."
+msgstr ""
+
+#: includes/admin/class-post-ctrl-storage.php:174
+msgid "Distribution choices must be true or false."
+msgstr ""
+
+#: includes/admin/class-post-ctrl-storage.php:178
+#: includes/admin/class-post-ctrl-storage.php:206
+msgid "You cannot change this distribution choice."
+msgstr ""
+
+#: includes/admin/class-post-ctrl-storage.php:249
+msgid "The distribution choices could not be saved."
+msgstr ""
+
+#: includes/functions-utils.php:346
+msgid "Default distribution for new posts"
+msgstr ""
+
+#: includes/functions-utils.php:347
+msgid "This setting is applied only once when a new post is created. Existing posts and drafts are not affected."
+msgstr ""
+
+#: includes/functions-utils.php:348
+msgid "Even when distribution is enabled by default, other distribution conditions such as categories still apply."
+msgstr ""
+
+#: includes/functions-utils.php:350
+msgid "Distribute by default"
+msgstr ""
+
+#: includes/functions-utils.php:351
+msgid "Do not distribute by default"
+msgstr ""
 
 #. Plugin Name of the plugin
 #: cuerda-feed-total.php

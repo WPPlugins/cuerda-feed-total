@@ -266,6 +266,7 @@ class Cuerda_Feed_Admin_License {
 	 * @param array|false $authoritative Saved decision data.
 	 */
 	private static function display_refresh_notice( $available, $runtime, $authoritative ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice parameter; the refresh action checks capability and nonce before changing state.
 		$result = isset( $_GET['cuerda_license_refresh'] ) ? sanitize_key( wp_unslash( $_GET['cuerda_license_refresh'] ) ) : '';
 		$last   = is_array( $runtime ) ? $runtime['last_result'] : '';
 

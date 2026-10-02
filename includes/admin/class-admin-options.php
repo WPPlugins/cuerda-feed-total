@@ -66,6 +66,8 @@ class Cuerda_Feed_Admin_Options {
 		$custom_map = array(
 			'post_exclude_default'      => 'cuerda_sanitize_post_exclude_default',
 			'content_source'            => 'cuerda_sanitize_content_source',
+			'multi_paragraph_images'    => 'cuerda_ynf_sanitize_multi_paragraph_images',
+			'paragraph_heading'         => 'cuerda_ynf_sanitize_paragraph_heading',
 			'ftp_password'              => 'cuerda_sanitize_password',
 			'ldap_pass'                 => 'cuerda_sanitize_password',
 			'ftp_server'                => 'cuerda_sanitize_ftp_server',
@@ -325,7 +327,7 @@ class Cuerda_Feed_Admin_Options {
 	 */
 	public static function render_radio_field( $code, $option_suffix, $general_settings ) {
 		$option_name = 'cuerda_' . esc_attr( $code ) . '_' . $option_suffix;
-		$saved_value = get_option( $option_name, 'post_exclude_default' === $option_suffix ? '0' : '' );
+		$saved_value = get_option( $option_name, in_array( $option_suffix, array( 'post_exclude_default', 'multi_paragraph_images' ), true ) ? '0' : '' );
 		$label       = $general_settings[ $option_suffix . '_default_label' ] ?? '';
 		$info1       = $general_settings[ $option_suffix . '_default_info1' ] ?? '';
 		$info2       = $general_settings[ $option_suffix . '_default_info2' ] ?? '';
@@ -339,6 +341,17 @@ class Cuerda_Feed_Admin_Options {
 		echo '</td>';
 		echo '<td class="info"><p>' . esc_html( $info1 ) . '<br>' . esc_html( $info2 ) . '</p></td>';
 		echo '</tr>';
+	}
+
+	/** Render the YNF heading selector. */
+	public static function render_heading_select_field( $code, $option_suffix, $general_settings ) {
+		$name  = 'cuerda_' . $code . '_' . $option_suffix;
+		$value = cuerda_ynf_sanitize_paragraph_heading( get_option( $name, 'h2' ) );
+		echo '<tr><th><label for="' . esc_attr( $name ) . '">' . esc_html( $general_settings[ $option_suffix . '_default_label' ] ?? '' ) . '</label></th><td><select id="' . esc_attr( $name ) . '" name="' . esc_attr( $name ) . '">';
+		foreach ( array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6' ) as $heading ) {
+			echo '<option value="' . esc_attr( $heading ) . '" ' . selected( $value, $heading, false ) . '>' . esc_html( $heading ) . '</option>';
+		}
+		echo '</select></td></tr>';
 	}
 
 	/**

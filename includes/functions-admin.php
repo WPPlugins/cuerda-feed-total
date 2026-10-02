@@ -402,6 +402,12 @@ function cuerda_get_admin_option_definitions() {
 			'type'      => 'checkbox',
 			'list_type' => null,
 		),
+		'multi_paragraph_images'    => array(
+			'type' => 'radio',
+		),
+		'paragraph_heading'         => array(
+			'type' => 'heading_select',
+		),
 		'ftp_put'                   => array(
 			'type'      => 'checkbox',
 			'list_type' => null,

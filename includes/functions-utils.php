@@ -241,6 +241,8 @@ function cuerda_get_distribution_targets_all() {
 			'thumbnail'                 => array( 'snf' ),
 			'articletype'               => array( 'ynf' ),
 			'output_summary'            => array( 'ynf' ),
+			'multi_paragraph_images'    => array( 'ynf' ),
+			'paragraph_heading'         => array( 'ynf' ),
 			'ftp_put'                   => array( 'ynf' ),
 			'ftp_server'                => array( 'ynf' ),
 			'ftp_user_name'             => array( 'ynf' ),
@@ -282,6 +284,26 @@ function cuerda_get_distribution_targets_all() {
 function cuerda_get_distribution_targets( $option ) {
 	$targets = cuerda_get_distribution_targets_all();
 	return $targets[ $option ] ?? array();
+}
+
+/**
+ * Sanitize the opt-in YNF article mode.
+ *
+ * @param mixed $value Submitted value.
+ * @return string
+ */
+function cuerda_ynf_sanitize_multi_paragraph_images( $value ) {
+	return '1' === (string) $value ? '1' : '0';
+}
+
+/**
+ * Restrict YNF paragraph boundaries to one HTML heading level.
+ *
+ * @param mixed $value Submitted value.
+ * @return string
+ */
+function cuerda_ynf_sanitize_paragraph_heading( $value ) {
+	return in_array( $value, array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6' ), true ) ? $value : 'h2';
 }
 
 	/**
@@ -602,6 +624,15 @@ function cuerda_get_general_settings( $code ) {
 		'enclosure_alt_default_info3'             => '',
 		'enclosure_alt_default_unit'              => __( 'Use image title instead of caption', 'cuerda-feed-total' ),
 		'enclosure_alt_default_value'             => '',
+		'multi_paragraph_images_default_label' => __( 'Multiple paragraphs and images', 'cuerda-feed-total' ),
+		'multi_paragraph_images_default_info1' => __( 'Enable heading-based paragraphs and body images for Yahoo! News.', 'cuerda-feed-total' ),
+		'multi_paragraph_images_default_info2' => '',
+		'multi_paragraph_images_options' => array(
+			'0' => __( 'Do not use', 'cuerda-feed-total' ),
+			'1' => __( 'Use', 'cuerda-feed-total' ),
+		),
+		'paragraph_heading_default_label' => __( 'Heading used to separate paragraphs', 'cuerda-feed-total' ),
+		'paragraph_heading_default_info1' => __( 'Only the selected heading starts a new paragraph.', 'cuerda-feed-total' ),
 
 		// 投稿に添付された動画メディアの配信
 		'video_default_label'                     => __( 'Deliver attached video media from the post', 'cuerda-feed-total' ),

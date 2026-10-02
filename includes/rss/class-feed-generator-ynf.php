@@ -12,6 +12,28 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Cuerda_Feed_Generator_YNF {
 	/**
+	 * Build the opt-in Article once for preview or distribution.
+	 *
+	 * @param int   $post_id Post ID.
+	 * @param array $context Revision and naming context.
+	 * @return array
+	 */
+	public static function build_multi_article( $post_id, array $context ) {
+		if ( ! class_exists( 'Cuerda_YNF_Article' ) ) {
+			require_once dirname( __DIR__ ) . '/ynf/class-ynf-article.php';
+		}
+		$html = self::ynf_body_source_html( $post_id );
+		if ( class_exists( 'Cuerda_Content_Processor' ) && is_callable( array( 'Cuerda_Content_Processor', 'apply_regex_delete_only' ) ) ) {
+			$html = Cuerda_Content_Processor::apply_regex_delete_only( $html, 'ynf' );
+		}
+		$plain = static function ( $part ) {
+			$body = self::html_to_plain_text( $part );
+			$body = self::ynf_apply_sentence_delete( $body );
+			return self::ynf_remove_tab_only_lines( $body );
+		};
+		return Cuerda_YNF_Article::build( $post_id, $html, $context, $plain );
+	}
+	/**
 	 * Target ISP key.
 	 *
 	 * @var string
@@ -43,6 +65,7 @@ class Cuerda_Feed_Generator_YNF {
 	 * @return void
 	 */
 	public function generate() {
+		$buffer_level = ob_get_level();
 
 		// ---- MediaId ----
 		$media_id_raw = (string) get_option( 'cuerda_ynf_id', '' );
@@ -197,15 +220,18 @@ class Cuerda_Feed_Generator_YNF {
 		}
 
 		// ---- Body (plain text in a <p>) ----
-		$raw_html = self::ynf_body_source_html( $post_id );
+		$body = '';
+		if ( '1' !== (string) get_option( 'cuerda_ynf_multi_paragraph_images', '0' ) ) {
+			$raw_html = self::ynf_body_source_html( $post_id );
 
-		if ( class_exists( 'Cuerda_Content_Processor' ) && is_callable( array( 'Cuerda_Content_Processor', 'apply_regex_delete_only' ) ) ) {
-			$raw_html = Cuerda_Content_Processor::apply_regex_delete_only( $raw_html, 'ynf' );
+			if ( class_exists( 'Cuerda_Content_Processor' ) && is_callable( array( 'Cuerda_Content_Processor', 'apply_regex_delete_only' ) ) ) {
+				$raw_html = Cuerda_Content_Processor::apply_regex_delete_only( $raw_html, 'ynf' );
+			}
+
+			$body = method_exists( __CLASS__, 'html_to_plain_text' ) ? self::html_to_plain_text( $raw_html ) : wp_strip_all_tags( $raw_html, false );
+			$body = self::ynf_apply_sentence_delete( $body );
+			$body = self::ynf_remove_tab_only_lines( $body );
 		}
-
-		$body = method_exists( __CLASS__, 'html_to_plain_text' ) ? self::html_to_plain_text( $raw_html ) : wp_strip_all_tags( $raw_html, false );
-		$body = self::ynf_apply_sentence_delete( $body );
-		$body = self::ynf_remove_tab_only_lines( $body );
 
 		// ---- Output ----
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
@@ -256,19 +282,49 @@ class Cuerda_Feed_Generator_YNF {
 
 		// ---- Body component ----
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
-		echo "\t" . '<Article>' . "\n";
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
-		echo "\t\t" . '<Paragraph>' . "\n";
-		$body_cdata = cuerda_xml_cdata( $body );
-// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CDATA
-		echo "\t\t\t" . '<Body><![CDATA[' . $body_cdata . ']]></Body>' . "\n";
-		if ( method_exists( __CLASS__, 'ynf_output_enclosure' ) ) {
-			self::ynf_output_enclosure( $post_id, $media_id, $date_id, $news_id, $rev_id, "\t\t\t" );
+		if ( ! class_exists( 'Cuerda_YNF_Article' ) ) {
+			require_once dirname( __DIR__ ) . '/ynf/class-ynf-article.php';
 		}
+		if ( Cuerda_YNF_Article::enabled() ) {
+			try {
+				$article = self::build_multi_article(
+					$post_id,
+					array(
+						'date_id'  => $date_id,
+						'news_id'  => $news_id,
+						'media_id' => $media_id,
+						'rev'      => $rev_id,
+					)
+				);
+			} catch ( Throwable $error ) {
+				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Delivery validation failure is logged for operators; the response escapes the message below.
+				error_log( '[Cuerda YNF] ' . $error->getMessage() );
+				while ( ob_get_level() > $buffer_level ) {
+					ob_end_clean();
+				}
+				status_header( 422 );
+				header( 'Content-Type: text/plain; charset=UTF-8' );
+				echo esc_html( $error->getMessage() );
+				wp_reset_postdata();
+				return;
+			}
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Validated YNF XML fragment is escaped by its renderer; HTML escaping here would corrupt XML.
+			echo Cuerda_YNF_Article::render( $article );
+		} else {
+			echo "\t" . '<Article>' . "\n";
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
-		echo "\t\t" . '</Paragraph>' . "\n";
+			echo "\t\t" . '<Paragraph>' . "\n";
+			$body_cdata = cuerda_xml_cdata( $body );
+// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CDATA
+			echo "\t\t\t" . '<Body><![CDATA[' . $body_cdata . ']]></Body>' . "\n";
+			if ( method_exists( __CLASS__, 'ynf_output_enclosure' ) ) {
+				self::ynf_output_enclosure( $post_id, $media_id, $date_id, $news_id, $rev_id, "\t\t\t" );
+			}
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
-		echo "\t" . '</Article>' . "\n";
+			echo "\t\t" . '</Paragraph>' . "\n";
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
+			echo "\t" . '</Article>' . "\n";
+		}
 
 		// ---- RelatedLink (photo first, counts) ----
 		self::ynf_output_related_links( $post_id );
@@ -1626,15 +1682,18 @@ class Cuerda_Feed_Generator_YNF {
 		$sub            = method_exists( __CLASS__, 'ynf_build_subheadline' ) ? self::ynf_build_subheadline( $post_id, $headline_safe ) : '';
 		$summary        = method_exists( __CLASS__, 'ynf_build_summary' ) ? self::ynf_build_summary( $post_id ) : '';
 
-		$raw_html = self::ynf_body_source_html( $post_id );
+		$body = '';
+		if ( '1' !== (string) get_option( 'cuerda_ynf_multi_paragraph_images', '0' ) ) {
+			$raw_html = self::ynf_body_source_html( $post_id );
 
-		if ( class_exists( 'Cuerda_Content_Processor' ) && is_callable( array( 'Cuerda_Content_Processor', 'apply_regex_delete_only' ) ) ) {
-			$raw_html = Cuerda_Content_Processor::apply_regex_delete_only( $raw_html, 'ynf' );
+			if ( class_exists( 'Cuerda_Content_Processor' ) && is_callable( array( 'Cuerda_Content_Processor', 'apply_regex_delete_only' ) ) ) {
+				$raw_html = Cuerda_Content_Processor::apply_regex_delete_only( $raw_html, 'ynf' );
+			}
+
+			$body = method_exists( __CLASS__, 'html_to_plain_text' ) ? self::html_to_plain_text( $raw_html ) : wp_strip_all_tags( $raw_html, false );
+			$body = self::ynf_apply_sentence_delete( $body );
+			$body = self::ynf_remove_tab_only_lines( $body );
 		}
-
-		$body = method_exists( __CLASS__, 'html_to_plain_text' ) ? self::html_to_plain_text( $raw_html ) : wp_strip_all_tags( $raw_html, false );
-		$body = self::ynf_apply_sentence_delete( $body );
-		$body = self::ynf_remove_tab_only_lines( $body );
 
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
 		echo '<YJNewsFeed Version="1.0">' . "\n";
@@ -1695,27 +1754,44 @@ class Cuerda_Feed_Generator_YNF {
 			echo "\t" . '</NewsLines>' . "\n";
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- XML CDATA をそのまま出力。cuerda_xml_cdata() によって CDATA 安全化済み。
 						// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
-			echo "\t" . '<Article>' . "\n";
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
-			echo "\t\t" . '<Paragraph>' . "\n";
-			$body       = self::ynf_force_valid_utf8( $body );
-			$body_cdata = function_exists( 'cuerda_xml_cdata' ) ? cuerda_xml_cdata( $body ) : $body;
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CDATA content secured by cuerda_xml_cdata()
-			echo "\t\t\t" . '<Body><![CDATA[' . $body_cdata . ']]></Body>' . "\n";
-			if ( method_exists( __CLASS__, 'ynf_output_enclosure' ) ) {
-				$photo = null;
-				if ( array_key_exists( 'photo_available', $args ) || array_key_exists( 'photo_filename', $args ) ) {
-					$photo = array(
-						'available' => ! empty( $args['photo_available'] ),
-						'filename'  => isset( $args['photo_filename'] ) ? (string) $args['photo_filename'] : '',
-					);
-				}
-				self::ynf_output_enclosure( $post_id, $media_id, $date_id, $news_id, $rev_id, "\t\t\t", $photo );
+			if ( ! class_exists( 'Cuerda_YNF_Article' ) ) {
+				require_once dirname( __DIR__ ) . '/ynf/class-ynf-article.php';
 			}
+			if ( Cuerda_YNF_Article::enabled() ) {
+				$article = isset( $args['multi_article'] ) ? $args['multi_article'] : self::build_multi_article(
+					$post_id,
+					array(
+						'date_id'  => $date_id,
+						'news_id'  => $news_id,
+						'media_id' => $media_id,
+						'rev'      => $rev_id,
+					)
+				);
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Validated YNF XML fragment is escaped by its renderer; HTML escaping here would corrupt XML.
+				echo Cuerda_YNF_Article::render( $article );
+			} else {
+				echo "\t" . '<Article>' . "\n";
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
-			echo "\t\t" . '</Paragraph>' . "\n";
+				echo "\t\t" . '<Paragraph>' . "\n";
+				$body       = self::ynf_force_valid_utf8( $body );
+				$body_cdata = function_exists( 'cuerda_xml_cdata' ) ? cuerda_xml_cdata( $body ) : $body;
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CDATA content secured by cuerda_xml_cdata()
+				echo "\t\t\t" . '<Body><![CDATA[' . $body_cdata . ']]></Body>' . "\n";
+				if ( method_exists( __CLASS__, 'ynf_output_enclosure' ) ) {
+					$photo = null;
+					if ( array_key_exists( 'photo_available', $args ) || array_key_exists( 'photo_filename', $args ) ) {
+						$photo = array(
+							'available' => ! empty( $args['photo_available'] ),
+							'filename'  => isset( $args['photo_filename'] ) ? (string) $args['photo_filename'] : '',
+						);
+					}
+					self::ynf_output_enclosure( $post_id, $media_id, $date_id, $news_id, $rev_id, "\t\t\t", $photo );
+				}
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
-			echo "\t" . '</Article>' . "\n";
+				echo "\t\t" . '</Paragraph>' . "\n";
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
+				echo "\t" . '</Article>' . "\n";
+			}
 
 			if ( method_exists( __CLASS__, 'ynf_output_related_links' ) ) {
 				self::ynf_output_related_links( $post_id ); }

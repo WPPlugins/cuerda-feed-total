@@ -276,8 +276,12 @@ if ( ! class_exists( 'Cuerda_YNF_Publisher' ) ) :
 					'fingerprint' => '',
 				);
 
+				if ( ! class_exists( 'Cuerda_YNF_Article' ) ) {
+					require_once __DIR__ . '/class-ynf-article.php';
+				}
+				$is_multi    = ! $is_delete && Cuerda_YNF_Article::enabled();
 				$icatch_flag = (int) get_option( 'cuerda_ynf_icatch', 0 );
-				if ( ! $is_delete && 1 === $icatch_flag ) {
+				if ( ! $is_multi && ! $is_delete && 1 === $icatch_flag ) {
 					$thumb_id = (int) get_post_thumbnail_id( $post_id );
 					if ( $thumb_id > 0 ) {
 						$photo = self::prepare_ynf_photo( $thumb_id, $cleanup_files );
@@ -290,7 +294,34 @@ if ( ! class_exists( 'Cuerda_YNF_Publisher' ) ) :
 				if ( '' === $media_id ) {
 					$media_id = 'cuerda'; }
 
-				$news_id = str_pad( (string) $post_id, 8, '0', STR_PAD_LEFT );
+				$news_id       = str_pad( (string) $post_id, 8, '0', STR_PAD_LEFT );
+				$multi_article = null;
+				$multi_uploads = array();
+				if ( $is_multi ) {
+					if ( ! class_exists( 'Cuerda_Feed_Generator_YNF' ) ) {
+						require_once dirname( __DIR__ ) . '/rss/class-feed-generator-ynf.php';
+					}
+					$multi_article = Cuerda_Feed_Generator_YNF::build_multi_article(
+						$post_id,
+						array(
+							'date_id'  => $fixed_date_id,
+							'news_id'  => $news_id,
+							'media_id' => $media_id,
+							'rev'      => $next_rev,
+						)
+					);
+					foreach ( $multi_article['images'] as $item ) {
+						$prepared = self::prepare_ynf_photo( $item['attachment_id'], $cleanup_files );
+						if ( empty( $prepared['available'] ) ) {
+							throw new RuntimeException( sprintf( 'YNF adopted image preparation failed: attachment=%d number=%02d.', $item['attachment_id'], $item['image_number'] ) );
+						}
+						$multi_uploads[] = array(
+							'filename'    => $item['filename'],
+							'content'     => $prepared['content'],
+							'fingerprint' => $prepared['fingerprint'],
+						);
+					}
+				}
 
 				$filenames = self::build_filenames(
 					$post_id,
@@ -312,6 +343,9 @@ if ( ! class_exists( 'Cuerda_YNF_Publisher' ) ) :
 					'photo_available'  => ! empty( $photo['available'] ),
 					'photo_filename'   => ! empty( $photo['available'] ) ? (string) $filenames['icatch'] : '',
 				);
+				if ( $is_multi ) {
+					$xml_args['multi_article'] = $multi_article;
+				}
 
 				$xml = self::build_xml_for_post( $post_id, $xml_args );
 
@@ -320,7 +354,7 @@ if ( ! class_exists( 'Cuerda_YNF_Publisher' ) ) :
 				}
 
 				// 冪等スキップ（正規化XMLで比較）
-				$icatch_fingerprint = $is_delete ? 'del' : (string) $photo['fingerprint'];
+				$icatch_fingerprint = $is_delete ? 'del' : ( $is_multi ? implode( '|', array_column( $multi_uploads, 'fingerprint' ) ) : (string) $photo['fingerprint'] );
 				$norm_xml           = self::normalize_xml_for_hash( $xml );
 
 				$hash_now  = hash( 'sha256', 'DEL=' . (int) $is_delete . '|XML=' . $norm_xml . '|IC=' . $icatch_fingerprint );
@@ -337,6 +371,7 @@ if ( ! class_exists( 'Cuerda_YNF_Publisher' ) ) :
 						'xml_filename' => (string) $filenames['xml'],
 						'icatch_blob'  => ! empty( $photo['available'] ) ? (string) $photo['content'] : '',
 						'icatch_name'  => (string) $filenames['icatch'],
+						'images'       => $multi_uploads,
 						'is_delete'    => (bool) $is_delete,
 					)
 				);
@@ -387,7 +422,7 @@ if ( ! class_exists( 'Cuerda_YNF_Publisher' ) ) :
 					$is_delete ? '削除' : ( $next_rev === 1 ? '新規' : '更新' ),
 					(int) $next_rev,
 					esc_html( (string) $filenames['xml'] ),
-					( ! empty( $filenames['icatch'] ) ? ', icatch=' . esc_html( (string) $filenames['icatch'] ) : '' )
+					$is_multi ? ', images=' . count( $multi_uploads ) : ( ! empty( $filenames['icatch'] ) ? ', icatch=' . esc_html( (string) $filenames['icatch'] ) : '' )
 				);
 
 				update_option( 'cuerda_ynf_result_info', $result_html );
@@ -729,20 +764,38 @@ if ( ! class_exists( 'Cuerda_YNF_Publisher' ) ) :
 					throw new RuntimeException( 'ftp_chdir failed.' );
 				}
 
-				// 画像を先にPUT
-				if ( ! $is_delete && ! empty( $args['icatch_blob'] ) && ! empty( $args['icatch_name'] ) ) {
-					self::ftp_fput_from_string( $conn, (string) $args['icatch_name'], (string) $args['icatch_blob'] );
-					self::debug_log( sprintf( '[put-icatch-first] %s', (string) $args['icatch_name'] ) );
-				}
-
-				// XML PUT
-				self::ftp_fput_from_string( $conn, (string) $args['xml_filename'], (string) $args['xml_body'] );
+				self::put_sequence(
+					$args,
+					static function ( $name, $content ) use ( $conn ) {
+						self::ftp_fput_from_string( $conn, $name, $content );
+					}
+				);
 				self::debug_log( sprintf( '[put] xml=%s bytes=%d', (string) $args['xml_filename'], strlen( (string) $args['xml_body'] ) ) );
 
 			} finally {
 
 				@ftp_close( $conn );
 			}
+		}
+
+		/**
+		 * Send every image before the XML through the supplied transport.
+		 *
+		 * @param array    $args Upload manifest and XML.
+		 * @param callable $put  Transport callback.
+		 * @return void
+		 */
+		public static function put_sequence( array $args, $put ) {
+			if ( empty( $args['is_delete'] ) && ! empty( $args['images'] ) ) {
+				foreach ( $args['images'] as $image ) {
+					call_user_func( $put, (string) $image['filename'], (string) $image['content'] );
+					self::debug_log( sprintf( '[put-image] %s', (string) $image['filename'] ) );
+				}
+			} elseif ( empty( $args['is_delete'] ) && ! empty( $args['icatch_blob'] ) && ! empty( $args['icatch_name'] ) ) {
+				call_user_func( $put, (string) $args['icatch_name'], (string) $args['icatch_blob'] );
+				self::debug_log( sprintf( '[put-icatch-first] %s', (string) $args['icatch_name'] ) );
+			}
+			call_user_func( $put, (string) $args['xml_filename'], (string) $args['xml_body'] );
 		}
 
 		/**

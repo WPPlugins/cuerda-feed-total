@@ -114,7 +114,7 @@ final class Cuerda_Content_Template {
 			}
 			foreach ( $globals as $name => $backup ) {
 				if ( $backup['exists'] ) {
-					$GLOBALS[ $name ] = $backup['value']; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+					$GLOBALS[ $name ] = $backup['value']; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Restore only fixed WordPress globals; no custom global is created.
 				} else {
 					unset( $GLOBALS[ $name ] );
 				}
