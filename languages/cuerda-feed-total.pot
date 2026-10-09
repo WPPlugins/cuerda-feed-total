@@ -2,7 +2,7 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Cuerda-Feed-total 4.0.40\n"
+"Project-Id-Version: Cuerda-Feed-total 4.0.42\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/cuerda-feed-total\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"

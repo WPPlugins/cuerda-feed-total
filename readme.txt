@@ -4,7 +4,7 @@ Contributors: cuerda
 Tags: feed, media, newsfeed, rss, syndication
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 4.0.41
+Stable tag: 4.0.42
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Requires PHP: 7.4
@@ -181,6 +181,12 @@ The following free support is available by email or online meeting (Japanese onl
 3. Post edit screen – distribution control
 
 == Changelog ==
+
+= 4.0.42 =
+* Fixed Gunosy feed validation warnings caused by consecutive line breaks within paragraphs.
+<!-- グノシー向けフィードの段落内に連続する改行タグを修正し、バリデータの警告が発生する問題を解消しました。 -->
+* Refreshed Gunosy feed cache keys to prevent reuse of outdated XML.
+<!-- 修正前に生成されたXMLが再利用されないよう、グノシー向けフィードのキャッシュキーを更新しました。 -->
 
 = 4.0.41 =
 * Fixed paragraph and line-break formatting in Gunosy, NewsPass, and au Service Today feeds.

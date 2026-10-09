@@ -245,6 +245,9 @@ if ( ! class_exists( 'Cuerda_Content_Processor' ) ) {
 			$content = self::normalize_ant_trailing_breaks( $content, $isp );
 			$content = self::normalize_lnr_breaks_before_paragraphs( $content, $isp );
 			$content = self::cleanup_lnr_instagram_reel_artifacts( $content, $isp );
+			if ( 'gnf' === $isp ) {
+				$content = self::gnf_collapse_br_in_paragraphs( $content );
+			}
 
 			return (string) $content;
 		}
@@ -2292,6 +2295,60 @@ if ( ! class_exists( 'Cuerda_Content_Processor' ) ) {
 			}
 			preg_match( '/^(\s*)(.*?)(\s*)$/su', $html, $parts );
 			return $parts[1] . '<p>' . $parts[2] . '</p>' . $parts[3];
+		}
+
+		/** Collapse consecutive breaks only inside a complete, simple GNF paragraph. */
+		private static function gnf_collapse_br_in_paragraphs( $content ) {
+			$tokens = preg_split( '/(<(?:[^>"\']+|"[^"]*"|\'[^\']*\')*>)/s', (string) $content, -1, PREG_SPLIT_DELIM_CAPTURE );
+			if ( false === $tokens ) {
+				return (string) $content;
+			}
+
+			$output          = '';
+			$paragraph_open  = '';
+			$paragraph_body  = '';
+			$paragraph_valid = true;
+			$protected       = array();
+			foreach ( $tokens as $token ) {
+				$is_tag  = preg_match( '/^<\s*(\/?)\s*([a-z][a-z0-9]*)\b/i', $token, $matches );
+				$name    = $is_tag ? strtolower( $matches[2] ) : '';
+				$closing = $is_tag && '/' === $matches[1];
+
+				if ( '' !== $paragraph_open ) {
+					if ( 'p' === $name ) {
+						if ( ! $closing ) {
+							return (string) $content;
+						}
+						$body    = $paragraph_valid ? preg_replace( '~(?:<br\s*/?>\s*){1,}<br\s*/?>~i', '<br>', $paragraph_body ) : $paragraph_body;
+						$output .= $paragraph_open . $body . $token;
+						$paragraph_open  = '';
+						$paragraph_body  = '';
+						$paragraph_valid = true;
+						continue;
+					}
+					if ( $is_tag && preg_match( '/^(?:address|article|aside|audio|blockquote|canvas|code|details|div|dl|dt|dd|embed|figure|figcaption|footer|form|h[1-6]|header|hr|iframe|li|main|nav|object|ol|picture|pre|section|svg|table|tbody|thead|tfoot|tr|td|th|ul|video)$/', $name ) ) {
+						$paragraph_valid = false;
+					}
+					$paragraph_body .= $token;
+					continue;
+				}
+
+				if ( $is_tag && in_array( $name, array( 'blockquote', 'div', 'pre', 'code' ), true ) ) {
+					if ( $closing ) {
+						if ( empty( $protected ) || array_pop( $protected ) !== $name ) {
+							return (string) $content;
+						}
+					} elseif ( ! preg_match( '/\/\s*>$/', $token ) ) {
+						$protected[] = $name;
+					}
+				}
+				if ( empty( $protected ) && 'p' === $name && ! $closing ) {
+					$paragraph_open = $token;
+					continue;
+				}
+				$output .= $token;
+			}
+			return '' !== $paragraph_open || ! empty( $protected ) ? (string) $content : $output;
 		}
 
 		/**

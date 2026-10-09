@@ -22,7 +22,7 @@ class Cuerda_Feed_Cache_Manager {
 	 *
 	 * @var string
 	 */
-	private const GNF_VERSION = 'v3';
+	private const GNF_VERSION = 'v4';
 
 	/**
 	 * Short lock TTL in seconds.
