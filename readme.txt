@@ -4,7 +4,7 @@ Contributors: cuerda
 Tags: feed, media, newsfeed, rss, syndication
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 4.0.40
+Stable tag: 4.0.41
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Requires PHP: 7.4
@@ -181,6 +181,12 @@ The following free support is available by email or online meeting (Japanese onl
 3. Post edit screen – distribution control
 
 == Changelog ==
+
+= 4.0.41 =
+* Fixed paragraph and line-break formatting in Gunosy, NewsPass, and au Service Today feeds.
+<!-- グノシー、ニュースパス、auサービスToday向けフィードの本文整形を修正し、段落構造と改行の不具合を解消しました。 -->
+* Refreshed cache keys for these feeds to prevent reuse of outdated XML.
+<!-- 修正前に生成されたXMLが再利用されないよう、対象フィードのキャッシュキーを更新しました。 -->
 
 = 4.0.40 =
 * Added an optional Yahoo! News format with heading-based paragraphs and multiple images. Existing Yahoo! News delivery remains unchanged until enabled.

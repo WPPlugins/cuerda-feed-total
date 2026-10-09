@@ -31,12 +31,12 @@ if ( ! class_exists( 'Cuerda_Content_Renderer' ) ) {
 			if ( 'theme_template' === $source ) {
 				$result = Cuerda_Content_Template::render( $post, $isp );
 				if ( 'missing' === $result['status'] ) {
-					$raw_html = self::get_post_content( $post );
+					$raw_html = self::get_post_content( $post, $isp );
 				} else {
 					$raw_html = (string) $result['content'];
 				}
 			} else {
-				$raw_html = self::get_post_content( $post );
+				$raw_html = self::get_post_content( $post, $isp );
 			}
 
 			// The tail field belongs to the selected source and must be processed once.
@@ -55,13 +55,60 @@ if ( ! class_exists( 'Cuerda_Content_Renderer' ) ) {
 		 * Get post content through the existing WordPress content filter path.
 		 *
 		 * @param WP_Post $post Post object.
+		 * @param string  $isp  Target ISP key.
 		 * @return string
 		 */
-		private static function get_post_content( $post ) {
-			return (string) apply_filters(
+		private static function get_post_content( $post, $isp ) {
+			$content = (string) get_post_field( 'post_content', $post->ID );
+			$marker  = '';
+			if ( 'gnf' === $isp ) {
+				// Prevent wpautop from splitting consecutive breaks outside p inside div.
+				$marker  = '<!--cft-gnf-br-' . md5( uniqid( '', true ) ) . '-->';
+				$content = self::protect_gnf_div_breaks( $content, $marker );
+			}
+			$content = (string) apply_filters(
 				'the_content', // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core content hook is intentional.
-				(string) get_post_field( 'post_content', $post->ID )
+				$content
 			);
+			return '' === $marker ? $content : str_replace( $marker, '', $content );
+		}
+
+		/**
+		 * Insert a temporary separator only between consecutive breaks in div text.
+		 *
+		 * @param string $html   Source HTML.
+		 * @param string $marker Temporary HTML comment.
+		 * @return string
+		 */
+		private static function protect_gnf_div_breaks( $html, $marker ) {
+			$tokens = preg_split( '/(<(?:[^>"\']+|"[^"]*"|\'[^\']*\')*>)/s', $html, -1, PREG_SPLIT_DELIM_CAPTURE );
+			if ( false === $tokens ) {
+				return $html;
+			}
+			$output   = '';
+			$div_depth = 0;
+			$p_depth   = 0;
+			$last_br   = false;
+			foreach ( $tokens as $token ) {
+				if ( preg_match( '/^<\s*(\/?)\s*(div|p|br)\b/i', $token, $match ) ) {
+					$tag = strtolower( $match[2] );
+					if ( 'div' === $tag ) {
+						$div_depth += '/' === $match[1] ? -1 : 1;
+						$div_depth  = max( 0, $div_depth );
+					} elseif ( 'p' === $tag ) {
+						$p_depth += '/' === $match[1] ? -1 : 1;
+						$p_depth  = max( 0, $p_depth );
+					}
+					if ( 'br' === $tag && $last_br && $div_depth > 0 && 0 === $p_depth ) {
+						$output .= $marker;
+					}
+					$last_br = 'br' === $tag;
+				} elseif ( '' !== trim( $token ) ) {
+					$last_br = false;
+				}
+				$output .= $token;
+			}
+			return $output;
 		}
 
 		/**

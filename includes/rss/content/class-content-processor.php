@@ -17,6 +17,8 @@ if ( ! class_exists( 'Cuerda_Content_Processor' ) ) {
 		 * @return string
 		 */
 		public static function process( $html, $isp, $cfg = array(), $post = null ) {
+			// Only inline-first divs need their breaks kept until the GNF paragraph pass.
+			$gnf_inline_div = 'gnf' === $isp && preg_match( '/<div\b[^>]*>\s*<(?:span|a|em|strong)\b/i', (string) $html );
 			// 入力の安全化
 			$content = self::sanitize_input( $html, $isp, $cfg, $post );
 
@@ -173,7 +175,7 @@ if ( ! class_exists( 'Cuerda_Content_Processor' ) ) {
 			$content = self::remove_br_only_paragraphs( $content );
 
 			// br→p（安全条件付き）
-			if ( ! empty( $cfg['wrap_br_to_p'] ) ) {
+			if ( ! empty( $cfg['wrap_br_to_p'] ) && ! $gnf_inline_div ) {
 				$content = self::wrap_br_text_into_p( $content, $isp, $cfg, $post );
 			}
 
@@ -191,8 +193,11 @@ if ( ! class_exists( 'Cuerda_Content_Processor' ) ) {
 			}
 
 			// 空行以外の行の先頭がHTMLタグではない、又はインライン要素タイプから始まる場合、先頭に p タグ、末尾に p 終了タグをマークアップ
-			if ( self::should_treat_as_plaintext( $content ) ) {
+			if ( self::should_treat_as_plaintext( $content ) && ! $gnf_inline_div ) {
 				$content = self::autop_lines( $content, $isp, $cfg, $post );
+			}
+			if ( 'gnf' === $isp ) {
+				$content = self::gnf_wrap_uncontained_inline_content( $content );
 			}
 
 			// (1) <p>直下が media/script/noscript だけの段落をアンラップ
@@ -2219,7 +2224,74 @@ if ( ! class_exists( 'Cuerda_Content_Processor' ) ) {
 		 * @return string
 		 */
 		private static function remove_br_after_closing_tag( $content, $isp, $cfg, $post ) {
+			if ( 'gnf' === $isp ) {
+				// Inline elements such as span and a can be followed by a meaningful break.
+				return preg_replace( '/<\/(p|div|blockquote|ul|ol|li|table|thead|tbody|tfoot|tr|td|th|figure|figcaption|h[1-6]|pre|nav)>\s*<br\s*\/?>/ims', '</$1>', (string) $content );
+			}
 			return preg_replace( '/<\/(\w+)>\s*<br\s*\/?>/ims', '</$1>', (string) $content );
+		}
+
+		/** Wrap GNF inline runs left outside a paragraph after div tags are removed. */
+		private static function gnf_wrap_uncontained_inline_content( $content ) {
+			$blocks = array( 'address', 'article', 'aside', 'audio', 'blockquote', 'canvas', 'details', 'div', 'dl', 'dt', 'dd', 'embed', 'figure', 'figcaption', 'footer', 'form', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'hr', 'iframe', 'li', 'main', 'nav', 'object', 'ol', 'p', 'picture', 'pre', 'section', 'svg', 'table', 'tbody', 'thead', 'tfoot', 'tr', 'td', 'th', 'ul', 'video' );
+			$tokens = preg_split( '/(<(?:[^>"\']+|"[^"]*"|\'[^\']*\')*>)/s', (string) $content, -1, PREG_SPLIT_DELIM_CAPTURE );
+			if ( false === $tokens ) {
+				return (string) $content;
+			}
+
+			$output  = '';
+			$pending = '';
+			$stack   = array();
+			foreach ( $tokens as $token ) {
+				if ( preg_match( '/^<\s*(\/?)\s*([a-z][a-z0-9]*)\b/i', $token, $matches ) && in_array( strtolower( $matches[2] ), $blocks, true ) ) {
+					$tag = strtolower( $matches[2] );
+					if ( '/' === $matches[1] && ( empty( $stack ) || end( $stack ) !== $tag ) ) {
+						return (string) $content;
+					}
+					if ( empty( $stack ) && '/' !== $matches[1] ) {
+						$output .= self::gnf_wrap_inline_run( $pending );
+						$pending = '';
+					}
+					$output .= $token;
+					if ( '/' === $matches[1] ) {
+						array_pop( $stack );
+					} elseif ( ! preg_match( '/\/\s*>$/', $token ) && ! in_array( $tag, array( 'embed', 'hr' ), true ) ) {
+						$stack[] = $tag;
+					}
+				} elseif ( empty( $stack ) ) {
+					$pending .= $token;
+				} else {
+					$output .= $token;
+				}
+			}
+			if ( ! empty( $stack ) ) {
+				return (string) $content;
+			}
+			return $output . self::gnf_wrap_inline_run( $pending );
+		}
+
+		/** Keep surrounding whitespace outside a newly added GNF paragraph. */
+		private static function gnf_wrap_inline_run( $html ) {
+			if ( '' === trim( strip_tags( $html ) ) ) {
+				return $html;
+			}
+			$inline_stack = array();
+			preg_match_all( '/<\s*(\/?)\s*(a|span|em|strong)\b[^>]*>/i', $html, $tags, PREG_SET_ORDER );
+			foreach ( $tags as $tag ) {
+				$name = strtolower( $tag[2] );
+				if ( '/' === $tag[1] ) {
+					if ( empty( $inline_stack ) || array_pop( $inline_stack ) !== $name ) {
+						return $html;
+					}
+				} else {
+					$inline_stack[] = $name;
+				}
+			}
+			if ( ! empty( $inline_stack ) ) {
+				return $html;
+			}
+			preg_match( '/^(\s*)(.*?)(\s*)$/su', $html, $parts );
+			return $parts[1] . '<p>' . $parts[2] . '</p>' . $parts[3];
 		}
 
 		/**

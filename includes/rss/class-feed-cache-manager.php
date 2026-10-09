@@ -18,6 +18,13 @@ class Cuerda_Feed_Cache_Manager {
 	private const VERSION = 'v2';
 
 	/**
+	 * GNF cache option version suffix.
+	 *
+	 * @var string
+	 */
+	private const GNF_VERSION = 'v3';
+
+	/**
 	 * Short lock TTL in seconds.
 	 *
 	 * @var int
@@ -318,6 +325,16 @@ class Cuerda_Feed_Cache_Manager {
 	}
 
 	/**
+	 * Get the cache version for an ISP scope.
+	 *
+	 * @param string $isp Target ISP key.
+	 * @return string
+	 */
+	private static function cache_version( $isp ) {
+		return 0 === strpos( self::normalize_scope( $isp ), 'gnf_' ) ? self::GNF_VERSION : self::VERSION;
+	}
+
+	/**
 	 * Build a cache option name.
 	 *
 	 * @param string $isp Target ISP key.
@@ -329,7 +346,7 @@ class Cuerda_Feed_Cache_Manager {
 			'cuerda_feed_cache_%s_%s_%s',
 			self::normalize_scope( $isp ),
 			sanitize_key( (string) $slot ),
-			self::VERSION
+			self::cache_version( $isp )
 		);
 	}
 
@@ -394,7 +411,7 @@ class Cuerda_Feed_Cache_Manager {
 		$internal = array(
 			'isp'            => self::normalize_isp( $isp ),
 			'cache_key'      => self::option_name( $isp, 'xml' ),
-			'version'        => self::VERSION,
+			'version'        => self::cache_version( $isp ),
 			'plugin_version' => defined( 'CUERDA_FEED_TOTAL_VERSION' ) ? CUERDA_FEED_TOTAL_VERSION : '',
 			'created_at'     => isset( $previous['created_at'] ) ? (string) $previous['created_at'] : $now,
 			'updated_at'     => $now,
