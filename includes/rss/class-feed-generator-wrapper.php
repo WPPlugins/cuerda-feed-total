@@ -22,6 +22,22 @@ class Cuerda_Total_Feed_Generator_Wrapper {
 	protected $config;
 
 	/**
+	 * Generation captured before returning an RSS response.
+	 *
+	 * @var string|null
+	 */
+	private $generation;
+
+	/**
+	 * Check the response again at the public output boundary.
+	 *
+	 * @return bool
+	 */
+	public function is_response_current() {
+		return null === $this->generation || Cuerda_Feed_Cache_Manager::read_generation() === $this->generation;
+	}
+
+	/**
 	 * Initialize the wrapper with the target ISP.
 	 *
 	 * @param string $isp Target ISP key.
@@ -42,7 +58,7 @@ class Cuerda_Total_Feed_Generator_Wrapper {
 	 * Generate the feed using the resolved generator.
 	 *
 	 * @return void
-	 * @throws \Throwable When feed generation fails during cached MISS rendering.
+	 * @throws RuntimeException If generation or a current snapshot is unavailable.
 	 */
 	public function generate() {
 		// Lazy-load license helper
@@ -73,65 +89,71 @@ class Cuerda_Total_Feed_Generator_Wrapper {
 			}
 		}
 
-		$cacheable = ! self::is_cache_bypass_request()
-			&& self::load_cache_manager()
-			&& \Cuerda_Feed_Cache_Manager::is_cacheable_isp( $this->isp );
-		$variant   = 'gnf' === $this->isp ? Cuerda_Feed_Request_Context::get_gnf_variant() : '';
-		$scope     = $cacheable ? \Cuerda_Feed_Cache_Manager::get_cache_scope( $this->isp, $variant ) : '';
-		$lock      = false;
-		if ( $cacheable ) {
-			$snapshot = \Cuerda_Feed_Cache_Manager::get_snapshot( $scope );
-			if ( false !== $snapshot ) {
-				self::send_cache_headers( 'HIT', $this->isp, $variant );
-				echo $snapshot; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Cached XML was generated internally by the feed renderer.
-				return;
-			}
-
-			$lock = \Cuerda_Feed_Cache_Manager::acquire_lock( $scope );
-			if ( false === $lock ) {
-				$stale = \Cuerda_Feed_Cache_Manager::get_stale_snapshot( $scope );
-				if ( false !== $stale ) {
-					self::send_cache_headers( 'STALE', $this->isp, $variant );
-					echo $stale; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Cached XML was generated internally by the feed renderer.
-					return;
-				}
-			}
+		if ( ! self::load_cache_manager() ) {
+			throw new RuntimeException( 'Feed generation storage is unavailable.' );
+		}
+		$this->generation = Cuerda_Feed_Cache_Manager::generation();
+		if ( null === $this->generation ) {
+			throw new RuntimeException( 'Feed generation is unavailable.' );
 		}
 
-		// Fallback: Base generator (echoes XML)
 		require_once __DIR__ . '/class-feed-generator-base.php';
-		$generator = new \Cuerda_Total_Feed_Generator_Base( $this->isp, $this->config );
-		if ( $cacheable ) {
-			Cuerda_Content_Template::reset_execution_error();
-		}
-
-		if ( $cacheable && false !== $lock ) {
-			self::send_cache_headers( 'MISS', $this->isp, $variant );
-			ob_start();
-			try {
-				$generator->generate();
-				$xml = ob_get_clean();
-				if ( ! Cuerda_Content_Template::has_execution_error() ) {
-					\Cuerda_Feed_Cache_Manager::save_snapshot( $scope, $xml );
-				}
-				echo $xml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- XML was generated internally by the feed renderer.
-			} catch ( \Throwable $e ) {
-				$partial = ob_get_clean();
-				if ( is_string( $partial ) && '' !== $partial ) {
-					echo $partial; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Partial XML was generated internally before the renderer failed.
-				}
-				throw $e;
-			} finally {
-				\Cuerda_Feed_Cache_Manager::release_lock( $scope, $lock );
-			}
+		$generator = new Cuerda_Total_Feed_Generator_Base( $this->isp, $this->config );
+		if ( self::is_cache_bypass_request() || ! Cuerda_Feed_Cache_Manager::is_cacheable_isp( $this->isp ) ) {
+			$generator->generate();
 			return;
 		}
 
-		if ( $cacheable ) {
-			self::send_cache_headers( 'MISS', $this->isp, $variant );
+		$variant  = 'gnf' === $this->isp ? Cuerda_Feed_Request_Context::get_gnf_variant() : '';
+		$scope    = Cuerda_Feed_Cache_Manager::get_cache_scope( $this->isp, $variant );
+		$snapshot = Cuerda_Feed_Cache_Manager::get_snapshot( $scope, $this->generation );
+		if ( false !== $snapshot ) {
+			self::send_cache_headers( 'HIT', $this->isp, $variant );
+			echo $snapshot; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Previously generated RSS.
+			return;
 		}
 
-		$generator->generate();
+		$lock = Cuerda_Feed_Cache_Manager::acquire_lock( $scope );
+		if ( false === $lock ) {
+			$this->output_stale_snapshot( $scope, $variant );
+			return;
+		}
+
+		try {
+			Cuerda_Content_Template::reset_execution_error();
+			ob_start();
+			try {
+				$generator->generate();
+				$xml = ob_get_contents();
+			} finally {
+				ob_end_clean();
+			}
+			if ( Cuerda_Content_Template::has_execution_error() || ! Cuerda_Feed_Cache_Manager::save_snapshot( $scope, $xml, $this->generation, $lock ) ) {
+				$this->output_stale_snapshot( $scope, $variant );
+				return;
+			}
+			self::send_cache_headers( 'MISS', $this->isp, $variant );
+			echo $xml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Generated RSS.
+		} finally {
+			Cuerda_Feed_Cache_Manager::release_lock( $scope, $lock );
+		}
+	}
+
+	/**
+	 * Serve stale content only within the same valid generation.
+	 *
+	 * @param string $scope Cache scope.
+	 * @param string $variant GNF variant.
+	 * @return void
+	 * @throws RuntimeException If no current-generation snapshot is available.
+	 */
+	private function output_stale_snapshot( $scope, $variant ) {
+		$stale = Cuerda_Feed_Cache_Manager::get_stale_snapshot( $scope, $this->generation );
+		if ( false === $stale ) {
+			throw new RuntimeException( 'No current feed snapshot is available.' );
+		}
+		self::send_cache_headers( 'STALE', $this->isp, $variant );
+		echo $stale; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Previously generated RSS.
 	}
 
 	/**

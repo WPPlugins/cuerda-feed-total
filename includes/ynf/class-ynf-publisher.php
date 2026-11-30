@@ -1154,7 +1154,7 @@ if ( ! class_exists( 'Cuerda_YNF_Publisher' ) ) :
 			$height = imagesy( $image );
 			$canvas = imagecreatetruecolor( $width, $height );
 			if ( false === $canvas ) {
-				imagedestroy( $image );
+				unset( $image );
 				return false;
 			}
 
@@ -1165,8 +1165,7 @@ if ( ! class_exists( 'Cuerda_YNF_Publisher' ) ) :
 			imageinterlace( $canvas, false );
 			$ok = imagejpeg( $canvas, $destination, 90 );
 
-			imagedestroy( $canvas );
-			imagedestroy( $image );
+			unset( $canvas, $image );
 
 			return (bool) $ok;
 		}

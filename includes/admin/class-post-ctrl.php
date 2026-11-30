@@ -7,7 +7,6 @@
  * - Classic は nonce がある時だけ保存（未チェックは meta 削除）
  * - Classic メタボックスは Block Editor では非表示（UI 混乱回避）
  * - 0 上書き犯を無効化する HARD GUARD + backtrace ログ
- * - デバッグログは uploads/cuerda-feed-total/debug-cuerda.log へ出力
  *
  * @package cuerda-feed-total
  */
@@ -464,40 +463,9 @@ Cuerda_Post_Ctrl::init();
  * HARD GUARD: meta_value に 0 を強制書き込みする犯人をブロック
  *
  * - 0 で上書きされると「メタ無し」と同義なのに、意図せず 0 を保存するコードがあると問題になる
- * - ここでは update_post_metadata フィルタで `0` を書こうとする操作を検知し、ログを出力した上でブロックする
+ * - ここでは update_post_metadata フィルタで外部からの `0` の書き込みをブロックする
  * - ただし「本プラグイン自身の保存処理」は通す必要があるため、スタックトレースを見て自己呼び出しかどうかを判定
  */
-
-if ( ! function_exists( 'cuerda_dbg_log' ) ) {
-	/**
-	 * Write a line to the plugin debug log when WP_DEBUG is enabled.
-	 *
-	 * @param string $message Log message.
-	 * @return void
-	 */
-	function cuerda_dbg_log( $message ) {
-		if ( ! defined( 'WP_DEBUG' ) || ! WP_DEBUG ) {
-			return;
-		}
-		$uploads = wp_upload_dir( null, false );
-		if ( ! empty( $uploads['error'] ) || empty( $uploads['basedir'] ) ) {
-			return;
-		}
-
-		$log_dir = trailingslashit( $uploads['basedir'] ) . 'cuerda-feed-total';
-		if ( ! wp_mkdir_p( $log_dir ) ) {
-			return;
-		}
-		if ( ! wp_is_writable( $log_dir ) ) {
-			return;
-		}
-
-		$log_file = trailingslashit( $log_dir ) . 'debug-cuerda.log';
-		$line     = '[' . gmdate( 'Y-m-d H:i:s' ) . ' UTC] ' . $message . PHP_EOL; // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-		file_put_contents( $log_file, $line, FILE_APPEND | LOCK_EX );
-	}
-}
 
 add_filter(
 	'update_post_metadata',
@@ -527,13 +495,6 @@ add_filter(
 		}
 
 		if ( ! $allow ) {
-			// ブロックしつつログ出力
-			$post_id = (int) $object_id;
-			$trace_s = '';
-			foreach ( $trace as $t ) {
-				$trace_s .= ( $t['class'] ?? '' ) . ( isset( $t['type'] ) ? $t['type'] : '' ) . ( $t['function'] ?? '' ) . ' @ ' . ( $t['file'] ?? '' ) . ':' . ( $t['line'] ?? 0 ) . "\n";
-			}
-			cuerda_dbg_log( sprintf( '[guard] block 0-write post=%d key=%s', $post_id, (string) $meta_key ) . "\n" . $trace_s );
 			return true;
 		}
 
@@ -541,26 +502,4 @@ add_filter(
 	},
 	1,
 	5
-);
-
-/* 保存後の現値も随時メモ（最小限・デバッグ用） */
-add_action(
-	'save_post',
-	function ( $post_id, $post ) {
-		$key     = '_cuerda_post_exclude_ldn';
-		$cur     = get_post_meta( $post_id, $key, true );
-		$cur_str = is_scalar( $cur ) ? (string) $cur : wp_json_encode( $cur );
-		cuerda_dbg_log(
-			sprintf(
-				'[save_post tail] post=%d %s=%s has_nonce=%s is_rest=%s',
-				(int) $post_id,
-				$key,
-				$cur_str,
-				'N/A',
-				( defined( 'REST_REQUEST' ) && REST_REQUEST ) ? '1' : '0'
-			)
-		);
-	},
-	99,
-	2
 );

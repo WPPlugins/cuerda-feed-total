@@ -225,6 +225,7 @@ return array(
 		'delete'                 => array(
 			'statuses' => array( 'future', 'private', 'trash', 'draft', 'pending' ),
 			'output'   => '<goonews:delete>1</goonews:delete>',
+			'minimal'  => true,
 		),
 		'author'                 => array(
 			'tag'    => 'dc:creator',
@@ -306,6 +307,7 @@ return array(
 		'delete'              => array(
 			'statuses' => array( 'future', 'private', 'trash', 'draft', 'pending' ),
 			'output'   => '<oa:delStatus>1</oa:delStatus>',
+			'minimal'  => true,
 		),
 		'status'              => array(),
 		'author'              => array(
@@ -482,6 +484,7 @@ return array(
 		'delete'              => array(
 			'statuses' => array( 'future', 'private', 'trash', 'draft', 'pending' ),
 			'output'   => '<media:status state="deleted" />',
+			'minimal'  => true,
 		),
 		'status'              => array(
 			'type'      => 'self_closing',
@@ -713,6 +716,7 @@ return array(
 		'delete'              => array(
 			'statuses' => array( 'future', 'private', 'trash', 'draft', 'pending' ),
 			'output'   => '<status>delete</status>',
+			'minimal'  => true,
 		),
 		'status'              => array(
 			'type'   => 'dynamic',
@@ -763,6 +767,7 @@ return array(
 		'delete'              => array(
 			'statuses' => array( 'future', 'private', 'trash', 'draft', 'pending' ),
 			'output'   => '<delete>1</delete>',
+			'minimal'  => true,
 		),
 		'category'            => array(
 			'tag'      => 'category',
@@ -811,6 +816,7 @@ return array(
 		'delete'              => array(
 			'statuses' => array( 'future', 'private', 'trash', 'draft', 'pending' ),
 			'output'   => '<status>0</status>',
+			'minimal'  => true,
 		),
 		'status'              => array(
 			'type'  => 'static',

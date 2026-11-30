@@ -9,6 +9,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Cuerda_Feed_Admin_Options {
 
 	/**
+	 * Register a URL setting and keep its old value on missing or rejected input.
+	 *
+	 * @param string $group Settings group.
+	 * @param string $option_name Option name.
+	 * @return void
+	 */
+	public static function register_url_setting( $group, $option_name ) {
+		register_setting( $group, $option_name, 'cuerda_sanitize_url' );
+		add_filter(
+			"pre_update_option_{$option_name}",
+			static function ( $value, $old_value ) {
+				return null === $value ? $old_value : $value;
+			},
+			10,
+			2
+		);
+	}
+
+	/**
 	 * Registers additional feed option settings.
 	 *
 	 * @return void
@@ -31,7 +50,9 @@ class Cuerda_Feed_Admin_Options {
 					$sanitize_callback = self::get_sanitize_callback( $option_suffix, $option_settings['type'] ?? null );
 
 					// オプション登録
-					if ( $sanitize_callback ) {
+					if ( 'cuerda_sanitize_url' === $sanitize_callback ) {
+						self::register_url_setting( 'cuerda_feed_settings_' . $code, $option_name );
+					} elseif ( $sanitize_callback ) {
 						register_setting( 'cuerda_feed_settings_' . $code, $option_name, $sanitize_callback );
 					}
 				}

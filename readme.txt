@@ -4,7 +4,7 @@ Contributors: cuerda
 Tags: feed, media, newsfeed, rss, syndication
 Requires at least: 5.8
 Tested up to: 7.1
-Stable tag: 4.0.42
+Stable tag: 4.0.43
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Requires PHP: 7.4
@@ -181,6 +181,20 @@ The following free support is available by email or online meeting (Japanese onl
 3. Post edit screen – distribution control
 
 == Changelog ==
+
+= 4.0.43 =
+* Improved security by restricting publicly accessible diagnostic information.
+<!-- 公開診断情報の出力内容を制限し、セキュリティを改善しました。 -->
+* Improved security and privacy protection in RSS feed generation and related article processing.
+<!-- RSSフィード生成および関連記事処理におけるセキュリティとプライバシー保護を改善しました。 -->
+* Improved cache invalidation and consistency for Gunosy and LINE NEWS feeds.
+<!-- グノシーおよびLINE NEWS向けフィードのキャッシュ無効化処理と整合性を改善しました。 -->
+* Updated article withdrawal notifications to improve privacy protection.
+<!-- 記事の配信取り下げ通知におけるプライバシー保護を改善しました。 -->
+* Improved the validation and sanitization of URL settings.
+<!-- URL設定値の検証およびサニタイズ処理を改善しました。 -->
+* Improved PHP compatibility and addressed deprecated function usage.
+<!-- PHPとの互換性を改善し、非推奨関数の使用に対応しました。 -->
 
 = 4.0.42 =
 * Fixed Gunosy feed validation warnings caused by consecutive line breaks within paragraphs.

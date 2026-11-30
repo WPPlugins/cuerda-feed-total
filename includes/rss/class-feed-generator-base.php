@@ -64,8 +64,7 @@ class Cuerda_Total_Feed_Generator_Base {
 		// adminモードコメント（任意）
 		require_once plugin_dir_path( __DIR__ ) . 'functions-admin-debug.php';
 		if ( function_exists( 'cuerda_output_admin_debug_comment' ) ) {
-			$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-			cuerda_output_admin_debug_comment( $this->isp, $request_uri );
+			cuerda_output_admin_debug_comment( $this->isp );
 		}
 
 		$this->send_generation_log();

@@ -185,11 +185,21 @@ function cuerda_sanitize_content_source( $input ) {
 /**
  * URLのサニタイズ
  *
- * @param string $input URL 文字列.
- * @return string
+ * @param mixed $input URL の入力値.
+ * @return string|null 空文字は設定解除、null は更新しない.
  */
 function cuerda_sanitize_url( $input ) {
-	return esc_url_raw( trim( $input ) );
+	if ( ! is_string( $input ) ) {
+		return null;
+	}
+
+	$input = trim( $input );
+	if ( '' === $input ) {
+		return '';
+	}
+
+	$url = esc_url_raw( $input );
+	return '' === $url ? null : $url;
 }
 
 /**

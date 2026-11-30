@@ -5,8 +5,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Manages final XML snapshot cache for feed output.
- *
- * This skeleton is intentionally not wired into the feed generation route yet.
  */
 class Cuerda_Feed_Cache_Manager {
 
@@ -15,14 +13,14 @@ class Cuerda_Feed_Cache_Manager {
 	 *
 	 * @var string
 	 */
-	private const VERSION = 'v2';
+	private const VERSION = 'v3';
 
 	/**
 	 * GNF cache option version suffix.
 	 *
 	 * @var string
 	 */
-	private const GNF_VERSION = 'v4';
+	private const GNF_VERSION = 'v5';
 
 	/**
 	 * Short lock TTL in seconds.
@@ -65,76 +63,135 @@ class Cuerda_Feed_Cache_Manager {
 		return 'gnf_' . $variant;
 	}
 
+	private const GENERATION_KEY = 'cuerda_feed_cache_generation_v1';
+
 	/**
-	 * Get a cached XML snapshot.
+	 * Read the site generation directly, independent of persistent object caches.
 	 *
-	 * @param string $isp Target ISP key.
-	 * @return string|false XML snapshot, or false when unavailable.
+	 * @return string|null Active generation, or null on storage failure.
 	 */
-	public static function get_snapshot( $isp ) {
-		$isp = self::normalize_isp( $isp );
-		if ( ! self::is_cacheable_isp( $isp ) || self::is_dirty( $isp ) ) {
-			return false;
+	public static function generation() {
+		$current = self::read_generation();
+		if ( null === $current && self::write_generation( false ) ) {
+			$current = self::read_generation();
 		}
-
-		$xml = get_option( self::option_name( $isp, 'xml' ), '' );
-		if ( ! self::is_valid_xml_snapshot( $xml ) ) {
-			return false;
-		}
-
-		return $xml;
+		return $current;
 	}
 
 	/**
-	 * Get the last valid XML snapshot without checking the dirty flag.
+	 * Atomically replace the site's generation.
 	 *
-	 * @param string $isp Target ISP key.
-	 * @return string|false XML snapshot, or false when unavailable.
+	 * @return bool
 	 */
-	public static function get_stale_snapshot( $isp ) {
-		$isp = self::normalize_isp( $isp );
+	public static function invalidate_generation() {
+		return self::write_generation( true );
+	}
+
+	/**
+	 * Read the generation without creating a row.
+	 *
+	 * @return string|null
+	 */
+	public static function read_generation() {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The Options API can return a prior generation from object cache.
+		return $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::GENERATION_KEY ) );
+	}
+
+	/**
+	 * Initialise or atomically replace the generation row.
+	 *
+	 * @param bool $replace When false, retain a row created by a concurrent reader.
+	 * @return bool
+	 */
+	private static function write_generation( $replace ) {
+		global $wpdb;
+		$token = wp_generate_uuid4();
+		if ( $replace ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One atomic upsert on the generation row.
+			return false !== $wpdb->query( $wpdb->prepare( "INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no') ON DUPLICATE KEY UPDATE option_value = %s", self::GENERATION_KEY, $token, $token ) );
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Initialise without replacing a concurrent invalidation.
+		return false !== $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", self::GENERATION_KEY, $token ) );
+	}
+
+	/**
+	 * Get a current, clean XML snapshot.
+	 *
+	 * @param string      $isp Cache scope.
+	 * @param string|null $generation Request generation, or null to read it.
+	 * @return string|false
+	 */
+	public static function get_snapshot( $isp, $generation = null ) {
+		return self::is_dirty( $isp ) ? false : self::get_stale_snapshot( $isp, $generation );
+	}
+
+	/**
+	 * Read a snapshot even when marked dirty, provided its generation is current.
+	 *
+	 * @param string      $isp Cache scope.
+	 * @param string|null $generation Request generation, or null to read it.
+	 * @return string|false
+	 */
+	public static function get_stale_snapshot( $isp, $generation = null ) {
 		if ( ! self::is_cacheable_isp( $isp ) ) {
 			return false;
 		}
-
-		$xml = get_option( self::option_name( $isp, 'xml' ), '' );
-		if ( ! self::is_valid_xml_snapshot( $xml ) ) {
+		$generation = $generation ?? self::generation();
+		$snapshot   = get_option( self::option_name( $isp, 'xml' ), false );
+		if ( null === $generation || ! is_array( $snapshot ) || ( $snapshot['generation'] ?? null ) !== $generation || ! self::is_valid_xml_snapshot( $snapshot['xml'] ?? null ) ) {
 			return false;
 		}
-
-		return $xml;
+		return self::read_generation() === $generation ? $snapshot['xml'] : false;
 	}
 
 	/**
-	 * Save a final XML snapshot and metadata.
+	 * Store the XML and its generation together, conditional on the current generation.
 	 *
-	 * @param string $isp Target ISP key.
+	 * @param string $isp Cache scope.
 	 * @param string $xml Final RSS XML.
-	 * @param array  $meta Optional metadata to persist with the snapshot.
-	 * @return bool True on success.
+	 * @param string $generation Generation captured before rendering.
+	 * @param string $lease Lease held by this generator.
+	 * @return bool
 	 */
-	public static function save_snapshot( $isp, $xml, array $meta = array() ) {
-		$isp = self::normalize_isp( $isp );
-		if ( ! self::is_cacheable_isp( $isp ) || ! self::is_valid_xml_snapshot( $xml ) ) {
+	public static function save_snapshot( $isp, $xml, $generation, $lease ) {
+		global $wpdb;
+		if ( ! self::is_cacheable_isp( $isp ) || ! is_string( $generation ) || ! is_string( $lease ) || '' === $lease || ! self::is_valid_xml_snapshot( $xml ) ) {
 			return false;
 		}
-
-		$xml_saved = self::save_option_no_autoload( self::option_name( $isp, 'xml' ), $xml );
-		if ( ! $xml_saved ) {
-			return false;
-		}
-
-		$meta_saved = self::save_option_no_autoload(
-			self::option_name( $isp, 'meta' ),
-			self::build_snapshot_meta( $isp, $xml, $meta )
+		$key     = self::option_name( $isp, 'xml' );
+		$payload = maybe_serialize(
+			array(
+				'generation' => $generation,
+				'xml'        => $xml,
+			)
 		);
-
-		if ( ! $meta_saved ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The generation predicate and snapshot write belong to the same SQL statement.
+		$written = $wpdb->query(
+			$wpdb->prepare(
+				"INSERT INTO {$wpdb->options} (option_name, option_value, autoload)
+				SELECT %s, %s, 'no' FROM {$wpdb->options}
+				WHERE option_name = %s AND option_value = %s
+				AND EXISTS (SELECT 1 FROM {$wpdb->options} WHERE option_name = %s AND option_value = %s)
+				ON DUPLICATE KEY UPDATE option_value = %s",
+				$key,
+				$payload,
+				self::GENERATION_KEY,
+				$generation,
+				self::option_name( $isp, 'lock' ),
+				$lease,
+				$payload
+			)
+		);
+		if ( false === $written || self::read_generation() !== $generation || ! self::owns_lock( $isp, $lease ) ) {
 			return false;
 		}
 
+		wp_cache_delete( $key, 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
+		self::save_option_no_autoload( self::option_name( $isp, 'meta' ), self::build_snapshot_meta( $isp, $xml, array() ) );
 		self::clear_dirty( $isp );
-		return true;
+		return self::read_generation() === $generation;
 	}
 
 	/**
@@ -158,11 +215,16 @@ class Cuerda_Feed_Cache_Manager {
 	 *
 	 * @param string $isp Target ISP key.
 	 * @param string $reason Optional dirty reason for diagnostics.
+	 * @param bool   $invalidate Whether to invalidate the site generation in addition to marking dirty.
 	 * @return bool True when the dirty flag was stored.
 	 */
-	public static function mark_dirty( $isp, $reason = '' ) {
+	public static function mark_dirty( $isp, $reason = '', $invalidate = true ) {
 		$isp = self::normalize_isp( $isp );
 		if ( ! self::is_cacheable_isp( $isp ) ) {
+			return false;
+		}
+
+		if ( $invalidate && ! self::invalidate_generation() ) {
 			return false;
 		}
 
@@ -226,52 +288,57 @@ class Cuerda_Feed_Cache_Manager {
 	 * @return string|false Lock token, or false when unavailable.
 	 */
 	public static function acquire_lock( $isp ) {
-		$isp = self::normalize_isp( $isp );
+		global $wpdb;
 		if ( ! self::is_cacheable_isp( $isp ) ) {
 			return false;
 		}
 
-		$lock_key = self::transient_name( $isp, 'lock' );
-		if ( false !== get_transient( $lock_key ) ) {
-			return false;
-		}
-
-		$token = self::build_lock_token();
-		$lock  = array(
-			'token'       => $token,
-			'acquired_at' => self::now_gmt(),
+		$now   = time();
+		$token = ( $now + self::LOCK_TTL ) . ':' . wp_generate_uuid4();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Concurrent generators must claim the lease atomically.
+		$acquired = $wpdb->query(
+			$wpdb->prepare(
+				"INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')
+				ON DUPLICATE KEY UPDATE option_value = IF(CAST(SUBSTRING_INDEX(option_value, ':', 1) AS UNSIGNED) <= %d, %s, option_value)",
+				self::option_name( $isp, 'lock' ),
+				$token,
+				$now,
+				$token
+			)
 		);
 
-		if ( ! set_transient( $lock_key, $lock, self::LOCK_TTL ) ) {
-			return false;
-		}
-
-		return $token;
+		return $acquired && self::owns_lock( $isp, $token ) ? $token : false;
 	}
 
 	/**
-	 * Release a generation lock.
+	 * Check lease ownership without cached option reads.
 	 *
-	 * @param string $isp Target ISP key.
-	 * @param string $token Lock token returned by acquire_lock().
-	 * @return bool True when the matching lock was released.
+	 * @param string $isp Cache scope.
+	 * @param string $token Lease token.
+	 * @return bool
+	 */
+	private static function owns_lock( $isp, $token ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Check the authoritative lease row.
+		return $token === $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::option_name( $isp, 'lock' ) ) );
+	}
+
+	/**
+	 * Release the lease only if this generator still owns it.
+	 *
+	 * @param string $isp Cache scope.
+	 * @param string $token Lease token returned by acquire_lock().
+	 * @return bool
 	 */
 	public static function release_lock( $isp, $token ) {
-		$isp   = self::normalize_isp( $isp );
-		$token = is_scalar( $token ) ? (string) $token : '';
-
-		if ( ! self::is_cacheable_isp( $isp ) || '' === $token ) {
+		global $wpdb;
+		if ( ! self::is_cacheable_isp( $isp ) || ! is_string( $token ) || '' === $token ) {
 			return false;
 		}
-
-		$lock_key = self::transient_name( $isp, 'lock' );
-		$lock     = get_transient( $lock_key );
-		if ( ! is_array( $lock ) || empty( $lock['token'] ) || ! hash_equals( (string) $lock['token'], $token ) ) {
-			return false;
-		}
-
-		delete_transient( $lock_key );
-		return true;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A generator must not delete a replacement lease.
+		return 1 === $wpdb->query(
+			$wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value = %s", self::option_name( $isp, 'lock' ), $token )
+		);
 	}
 
 	/**
@@ -286,10 +353,14 @@ class Cuerda_Feed_Cache_Manager {
 			return false;
 		}
 
+		if ( ! self::invalidate_generation() ) {
+			return false;
+		}
+
 		delete_option( self::option_name( $isp, 'xml' ) );
 		delete_option( self::option_name( $isp, 'meta' ) );
 		delete_option( self::option_name( $isp, 'dirty' ) );
-		delete_transient( self::transient_name( $isp, 'lock' ) );
+		delete_option( self::option_name( $isp, 'lock' ) );
 
 		return true;
 	}
@@ -348,17 +419,6 @@ class Cuerda_Feed_Cache_Manager {
 			sanitize_key( (string) $slot ),
 			self::cache_version( $isp )
 		);
-	}
-
-	/**
-	 * Build a cache transient name.
-	 *
-	 * @param string $isp Target ISP key.
-	 * @param string $slot Cache slot.
-	 * @return string
-	 */
-	private static function transient_name( $isp, $slot ) {
-		return self::option_name( $isp, $slot );
 	}
 
 	/**
@@ -444,19 +504,6 @@ class Cuerda_Feed_Cache_Manager {
 		$meta['dirty_at']     = (string) $dirty_at;
 
 		self::save_option_no_autoload( self::option_name( $isp, 'meta' ), $meta );
-	}
-
-	/**
-	 * Build a lock token.
-	 *
-	 * @return string
-	 */
-	private static function build_lock_token() {
-		if ( function_exists( 'wp_generate_uuid4' ) ) {
-			return wp_generate_uuid4();
-		}
-
-		return md5( uniqid( 'cuerda_feed_cache_', true ) );
 	}
 
 	/**

@@ -29,9 +29,11 @@ class Cuerda_Total_Feed_Dispatcher {
 			}
 		}
 
+		$has_admin_key = filter_has_var( INPUT_GET, 'admin' );
+
 		if ( ! $isp ) {
 			// Avoid fatal template errors: respond with a minimal RSS explaining the issue.
-			self::send_headers();
+			self::send_headers( $has_admin_key );
 			echo self::minimal_stub( 'No ISP specified.' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			exit;
 		}
@@ -52,22 +54,28 @@ class Cuerda_Total_Feed_Dispatcher {
 		// Buffer whatever the generator echoes (Base/YNF echo directly).
 		ob_start();
 		$generator = new \Cuerda_Total_Feed_Generator_Wrapper( $isp );
+		$failed = false;
 		try {
 			$generator->generate();
 		} catch ( \Throwable $e ) {
+			$failed = true;
 			if ( function_exists( 'cuerda_save_debug_info' ) ) {
 				cuerda_save_debug_info( '[dispatch] fatal during generate: ' . $e->getMessage() );
 			}
 		}
 		$xml = ob_get_clean();
 
-		// Ensure we always return something valid.
-		if ( ! is_string( $xml ) || '' === $xml ) {
-			$xml = self::minimal_stub( 'Empty feed.' );
+		self::send_headers( $has_admin_key );
+		if ( $failed || ! is_string( $xml ) || '' === $xml || ! $generator->is_response_current() ) {
+			status_header( 503 );
+			header_remove( 'X-Cuerda-Feed-Cache' );
+			header_remove( 'X-Cuerda-Feed-Cache-Isp' );
+			header_remove( 'X-Cuerda-Feed-Cache-Variant' );
+			header( 'Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0' );
+			header( 'Retry-After: 5' );
+			echo self::minimal_stub( 'Feed temporarily unavailable.' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			exit;
 		}
-
-		// Send headers once, with inline disposition to avoid download prompts.
-		self::send_headers();
 
 		echo $xml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		exit;
@@ -76,13 +84,17 @@ class Cuerda_Total_Feed_Dispatcher {
 	/**
 	 * Send safe feed headers.
 	 *
+	 * @param bool $has_admin_key Whether the request contains the admin query key.
 	 * @return void
 	 */
-	protected static function send_headers() {
+	protected static function send_headers( $has_admin_key ) {
 		if ( headers_sent() ) {
 			return;
 		}
 		nocache_headers();
+		if ( $has_admin_key ) {
+			header( 'Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0' );
+		}
 		$charset      = get_option( 'blog_charset', 'UTF-8' );
 		$content_type = apply_filters( 'cuerda/feed/content_type', 'application/rss+xml; charset=' . $charset );
 		header( 'Content-Type: ' . $content_type );

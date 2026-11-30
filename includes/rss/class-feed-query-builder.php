@@ -3,6 +3,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
 }
 
+require_once __DIR__ . '/class-feed-public-post.php';
+
 /**
  * Builds optimized feed queries for each ISP.
  */
@@ -269,15 +271,6 @@ class Cuerda_Feed_Query_Builder {
 		$last_run_ts = function_exists( 'cuerda_get_total_last_delta_run_ts' )
 			? (string) cuerda_get_total_last_delta_run_ts()
 			: '0';
-
-		// 2) post_status は “広め” を許可（publish 関与 or 取り下げ直後 を meta_query で絞る）
-		$wanted_status = array( 'publish', 'future', 'private', 'trash', 'draft', 'pending' );
-		if ( isset( $args['post_status'] ) ) {
-			$cur                 = (array) $args['post_status'];
-			$args['post_status'] = array_values( array_unique( array_merge( $cur, $wanted_status ) ) );
-		} else {
-			$args['post_status'] = $wanted_status;
-		}
 
 		// 3) 既存 meta_query と AND マージ（relation を維持）
 		$existing = array();
@@ -818,9 +811,11 @@ class Cuerda_Feed_Query_Builder {
 		 * Builds the final WP_Query instance for an ISP feed.
 		 *
 		 * @param string|string[] $isp_code ISP code or first-item list.
+		 * @param string[]        $withdrawal_statuses Non-public statuses for a deletion-only query.
+		 * @param bool            $combine_items Apply the offset only after combining normal and deletion candidates.
 		 * @return WP_Query Built query object.
 		 */
-	public static function build( $isp_code ) {
+	public static function build( $isp_code, array $withdrawal_statuses = array(), bool $combine_items = false ) {
 		// --- Normalize ISP key defensively ---
 		if ( is_array( $isp_code ) ) {
 			$first   = reset( $isp_code );
@@ -840,10 +835,8 @@ class Cuerda_Feed_Query_Builder {
 		if ( empty( $post_type ) ) {
 			$post_type = array( 'post' ); }
 
-		// === Ver3と同じ既定の post_status ロジック（trlのみ publish、他は6ステータス） ===
-		$default_status_csv = ( $isp_key === 'trl' )
-		? 'publish'
-		: 'publish,future,draft,private,pending,trash';
+		$is_withdrawal_query = ! empty( $withdrawal_statuses );
+		$default_status_csv  = $is_withdrawal_query ? implode( ',', array_merge( array( 'publish' ), $withdrawal_statuses ) ) : 'publish';
 
 		// Helper経由で取得。空文字が入っている場合は既定にフォールバック
 		$post_status_option_raw = Cuerda_Options_Helper::opt( 'cuerda_total_post_status', $default_status_csv );
@@ -865,9 +858,6 @@ class Cuerda_Feed_Query_Builder {
 		if ( in_array( $isp_key, array( 'def', 'trl' ), true ) ) {
 			$post_status = array( 'publish' );
 		}
-
-		// 最終的に WP_Query に渡す
-		$args['post_status'] = $post_status;
 
 		$posts_per_page_raw = Cuerda_Options_Helper::opt( "cuerda_{$isp_key}_posts_per_page", '' );
 		$posts_per_page     = ( trim( (string) $posts_per_page_raw ) === '' || $posts_per_page_raw === null )
@@ -897,16 +887,19 @@ class Cuerda_Feed_Query_Builder {
 		$args = array(
 			'post_type'           => $post_type,
 			'post_status'         => $post_status,
-			'posts_per_page'      => $posts_per_page,
+			'posts_per_page'      => $combine_items ? $posts_per_page + $offset : $posts_per_page,
 			'ignore_sticky_posts' => true,
 			'has_password'        => false,
 			'order'               => $order,
 			'orderby'             => $orderby,
-			'offset'              => $offset,
+			'offset'              => $combine_items ? 0 : $offset,
 			'no_found_rows'       => true,
 		// 'fields' => 'ids', // ← WP_Query オブジェクトを返すため除外（have_posts() を使えるようにする）
 
 		);
+		if ( $combine_items ) {
+			$args['_cuerda_combined_offset'] = $offset;
+		}
 
 		// author & post フィルタ
 		self::apply_author_filter( $args, $isp_key );
@@ -979,16 +972,53 @@ class Cuerda_Feed_Query_Builder {
 		// tax_query
 		self::apply_tax_query( $args, $isp_key );
 
-		// --- [Post Ctrl Exclude] 除外ONでも「既配信」は削除電文のため候補に含める ---
-		$exclude_key = '_cuerda_post_exclude_' . sanitize_key( (string) $isp_key );
-		if ( ! isset( $args['meta_query'] ) || ! is_array( $args['meta_query'] ) ) {
-			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- 初期化行。以降で必須条件をAND/OR付与。IDsのみ+no_found_rows等で軽量化済み
-			$args['meta_query'] = array();
+		$exclude_key = '_cuerda_post_exclude_' . $isp_key;
+		if ( $is_withdrawal_query ) {
+			$allowed_statuses    = array_merge( array( 'publish' ), $withdrawal_statuses );
+			$args['fields']      = 'ids';
+			$args['post_status'] = array_values( array_intersect( $post_status, $allowed_statuses ) );
+			$args['post_type']   = Cuerda_Feed_Public_Post::types( $post_type );
+
+			if ( ! $args['post_status'] || ! $args['post_type'] ) {
+				$args['post__in'] = array( 0 );
+				return new \WP_Query( $args );
+			}
+
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Narrow deletion candidates to existing transition or exclusion metadata.
+			$args['meta_query'][] = array(
+				'relation' => 'OR',
+				array(
+					'key'   => '_cuerda_total_demoted',
+					'value' => '1',
+				),
+				array(
+					'key'     => 'cuerda_revision_status',
+					'value'   => '"from"[[:space:]]*:[[:space:]]*"publish"',
+					'compare' => 'REGEXP',
+				),
+				array(
+					'relation' => 'AND',
+					array(
+						'key'   => $exclude_key,
+						'value' => '1',
+					),
+					array(
+						'key'   => '_cuerda_total_has_publish',
+						'value' => '1',
+					),
+				),
+			);
+
+			$args = self::optimize_filters( $args );
+			$args = self::maybe_apply_publish_delta_filters( $args, $isp_key );
+
+			$args['post_status'] = array_values( array_intersect( $args['post_status'], $post_status, $allowed_statuses ) );
+			return new \WP_Query( $args );
 		}
-		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- 必須条件。IDsのみ・no_found_rows等で負荷抑制済み
+
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Preserve the configured per-destination exclusion.
 		$args['meta_query'][] = array(
 			'relation' => 'OR',
-			// 通常: 除外メタが無い／1以外
 			array(
 				'key'     => $exclude_key,
 				'compare' => 'NOT EXISTS',
@@ -998,22 +1028,11 @@ class Cuerda_Feed_Query_Builder {
 				'value'   => '1',
 				'compare' => '!=',
 			),
-			// 例外: 除外ONでも「既配信」は候補に含める（削除電文出力のため）
-			array(
-				'relation' => 'AND',
-				array(
-					'key'     => $exclude_key,
-					'value'   => '1',
-					'compare' => '=',
-				),
-				array(
-					'key'     => '_cuerda_total_has_publish',
-					'value'   => '1',
-					'compare' => '=',
-				),
-			),
 		);
-		// --- [/Post Ctrl Exclude] ---
+		$args = Cuerda_Feed_Public_Post::constrain( $args );
+		if ( ! $args['post_type'] || ! $args['post_status'] ) {
+			return new \WP_Query( $args );
+		}
 
 		// if (defined('WP_DEBUG') && WP_DEBUG) {
 		// error_log('[CFTL QB] isp=' . self::scalarize($isp_key));

@@ -20,7 +20,7 @@ class Cuerda_Feed_Admin_Settings {
 		register_setting( 'cuerda_feed_settings_total', 'cuerda_total_post_type', 'sanitize_text_field' );
 		register_setting( 'cuerda_feed_settings_total', 'cuerda_total_post_ctrl', 'cuerda_sanitize_checkbox' );
 		register_setting( 'cuerda_feed_settings_total', 'cuerda_total_cf_youtube', 'sanitize_text_field' );
-		register_setting( 'cuerda_feed_settings_total', 'cuerda_total_link_override', 'cuerda_sanitize_url' );
+		Cuerda_Feed_Admin_Options::register_url_setting( 'cuerda_feed_settings_total', 'cuerda_total_link_override' );
 		register_setting( 'cuerda_feed_settings_total', 'cuerda_total_rel_urlpass', 'sanitize_text_field' );
 		register_setting( 'cuerda_feed_settings_total', 'cuerda_total_optout_log', 'cuerda_sanitize_checkbox' );
 		register_setting( 'cuerda_feed_settings_total', 'cuerda_total_optout_admininfo', 'cuerda_sanitize_checkbox' );

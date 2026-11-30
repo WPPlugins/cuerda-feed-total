@@ -116,8 +116,9 @@ class Cuerda_Feed_Channel_Renderer {
 
 		// <item> 出力
 		if ( ! empty( $config['include_items'] ) ) {
-			$query = Cuerda_Feed_Query_Builder::build( $isp );
-			if ( $query->have_posts() ) {
+			$combine_items = ! empty( $config['delete']['minimal'] );
+			$query         = Cuerda_Feed_Query_Builder::build( $isp, array(), $combine_items );
+			if ( $query->have_posts() || $combine_items ) {
 				Cuerda_Feed_Item_Renderer::render( $query, $config, $isp );
 				wp_reset_postdata();
 			}

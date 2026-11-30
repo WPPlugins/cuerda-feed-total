@@ -3,6 +3,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/class-feed-public-post.php';
+
 if ( ! class_exists( 'Cuerda_Content_Renderer' ) ) {
 	$cuerda_cft_content_renderer = plugin_dir_path( __FILE__ ) . 'content/class-content-renderer.php';
 	if ( file_exists( $cuerda_cft_content_renderer ) ) {
@@ -30,219 +32,49 @@ class Cuerda_Feed_Item_Renderer {
 		$tab4 = "\t\t\t\t";
 		$tab5 = "\t\t\t\t\t";
 
-		// 各投稿ごとに副作用なく使えるよう、元の設定を退避
-		$base_config = is_array( $config ) ? $config : array();
-
+		$withdrawals = self::get_withdrawals( $config, $isp );
+		$public_args = $query->query;
+		$offset      = (int) $query->get( '_cuerda_combined_offset', 0 );
+		if ( $withdrawals ) {
+			$query = self::combine_items( $query, $withdrawals, $config['delete']['statuses'], $offset );
+		} elseif ( $offset > 0 ) {
+			$query->posts      = array_slice( $query->posts, $offset );
+			$query->post_count = count( $query->posts );
+		}
 		while ( $query->have_posts() ) {
+			$candidate = $query->posts[ $query->current_post + 1 ];
+			$post_id   = (int) $candidate->ID;
+			if ( isset( $withdrawals[ $post_id ] ) ) {
+				$query->next_post();
+				self::render_withdrawal( $post_id, $withdrawals[ $post_id ], $config, $isp );
+				continue;
+			}
+			$post = Cuerda_Feed_Public_Post::read( $candidate, $public_args );
+			if ( ! $post ) {
+				$query->next_post();
+				continue;
+			}
+			$query->posts[ $query->current_post + 1 ] = $post;
 			$query->the_post();
-			$post = get_post();
-
-			// ★ ここがポイント：毎ループごとに config を元に戻す
-			$config = $base_config;
-
-			// --- [Post Ctrl Exclude] 除外ONでも既配信なら「削除」へ合流 ---
-			$__force_delete_via_normal = false; // 非 goo：通常削除フローへ合流
-			$__force_delete_via_future = false; // future に戻った配信済み投稿を削除通知へ
-			$__pid                     = (int) $post->ID;
-			$__isp_key                 = sanitize_key( (string) $isp );
-
-			$__excluded = false;
-			if ( function_exists( 'cuerda_is_post_excluded_for_isp' ) ) {
-				$__excluded = cuerda_is_post_excluded_for_isp( $__pid, (string) $isp );
-			} elseif ( class_exists( 'Cuerda_Post_Ctrl' ) ) {
-				$__excluded = ! Cuerda_Post_Ctrl::is_allowed_for_isp( $__pid, (string) $isp );
+			if ( function_exists( 'cuerda_is_post_excluded_for_isp' ) && cuerda_is_post_excluded_for_isp( (int) $post->ID, $isp ) ) {
+				continue;
 			}
-
-			if ( $__excluded ) {
-				// 一度でも配信済みの投稿だけ「削除」対象にする。未配信は無出力。
-				if ( 1 === (int) get_post_meta( $__pid, '_cuerda_total_has_publish', true ) ) {
-					// コメント文言切替用の理由フラグ
-					if ( ! isset( $config['delete'] ) || ! is_array( $config['delete'] ) ) {
-						$config['delete'] = array();
-					}
-					$config['delete']['_reason'] = 'post_ctrl';
-
-					// publish のままでも delete を発火させるため一時的に追加
-					if ( empty( $config['delete']['statuses'] ) ) {
-						$config['delete']['statuses'] = array( 'publish' );
-					} elseif ( ! in_array( 'publish', (array) $config['delete']['statuses'], true ) ) {
-						$config['delete']['statuses'][] = 'publish';
-					}
-
-					$__force_delete_via_normal = true;
-				} else {
-					// 一度も配信されていない除外投稿はフィードに出さない
-					continue;
-				}
-			}
-			// --- [/Post Ctrl Exclude] ---
-
-			// Per-ISP 配信コントロール: post_ctrl 合流時は early-continue をバイパス
-			if ( empty( $__force_delete_via_normal ) && class_exists( 'Cuerda_Post_Ctrl' ) ) {
-				if ( ! Cuerda_Post_Ctrl::is_allowed_for_isp( (int) $post->ID, (string) $isp ) ) {
-					continue;
-				}
-			}
-
-			$post_status = get_post_status( $post );
-
-			// --- [Future] 未来公開（future / post_date が未来）の扱い ---
-			// - 未配信: 出力しない
-			// - 既配信: delete item を出す（削除通知）
-			if ( empty( $__force_delete_via_normal ) ) {
-				$now_gmt_ts       = (int) time(); // GMT
-				$post_date_gmt_ts = (int) get_post_time( 'U', true, $post );  // GMT
-
-				$__is_future = ( 'future' === (string) $post_status );
-				if ( $post_date_gmt_ts > 0 && $post_date_gmt_ts > $now_gmt_ts ) {
-					$__is_future = true; // 念のため：ステータスが publish でも未来日なら future 扱い
-				}
-
-				if ( $__is_future ) {
-					$__was_distributed = false;
-
-					// 1) ISP別の配信台帳（revision_status）で判定できるなら最優先
-					if ( function_exists( 'cuerda_get_revision_status_array' ) ) {
-						$__rs = cuerda_get_revision_status_array( $__pid );
-						if ( is_array( $__rs ) && isset( $__rs[ (string) $isp ] ) && is_array( $__rs[ (string) $isp ] ) ) {
-							if ( ! empty( $__rs[ (string) $isp ]['status'] ) ) {
-								$__was_distributed = true;
-							}
-						}
-					}
-
-					// 2) フォールバック：一度でも配信済み（全体フラグ）
-					if ( ! $__was_distributed && 1 === (int) get_post_meta( $__pid, '_cuerda_total_has_publish', true ) ) {
-						$__was_distributed = true;
-					}
-
-					// 未配信 future はフィードに出さない
-					if ( ! $__was_distributed ) {
-						continue;
-					}
-
-					// 既配信 future は delete へ合流
-					if ( ! isset( $config['delete'] ) || ! is_array( $config['delete'] ) ) {
-						$config['delete'] = array();
-					}
-					if ( empty( $config['delete']['_reason'] ) ) {
-						$config['delete']['_reason'] = 'future';
-					}
-
-					// delete の発火条件に「future」を一時的に追加（delete_statuses がある場合はそちらにも）
-					if ( empty( $config['delete']['statuses'] ) ) {
-						$config['delete']['statuses'] = array();
-					}
-					if ( ! in_array( (string) $post_status, (array) $config['delete']['statuses'], true ) ) {
-						$config['delete']['statuses'][] = (string) $post_status;
-					}
-
-					if ( isset( $config['delete_statuses'] ) ) {
-						if ( ! is_array( $config['delete_statuses'] ) ) {
-							$config['delete_statuses'] = array();
-						}
-						if ( ! in_array( (string) $post_status, (array) $config['delete_statuses'], true ) ) {
-							$config['delete_statuses'][] = (string) $post_status;
-						}
-					}
-
-					$__force_delete_via_future = true;
-				}
-			}
-			// --- [/Future] ---
-
-			$item_disallowed_status = $config['item_disallowed_status'] ?? array();
-			if (
-				in_array( $post_status, (array) $item_disallowed_status, true )
-				&& empty( $__force_delete_via_normal )
-				&& empty( $__force_delete_via_future )
-			) {
+			if ( class_exists( 'Cuerda_Post_Ctrl' ) && ! Cuerda_Post_Ctrl::is_allowed_for_isp( (int) $post->ID, $isp ) ) {
 				continue;
 			}
 
-			// --- 削除判定（通常削除 or post_ctrl 合流） ---
-			$deletable_statuses  = $config['delete_statuses'] ?? ( $config['delete']['statuses'] ?? array() );
-			$__is_status_delete  = in_array( (string) $post_status, (array) $deletable_statuses, true );
-			$__is_delete_context = ( $__is_status_delete || $__force_delete_via_normal || $__force_delete_via_future );
-
-			// ★ delete 文脈 + 抑止系 ISP は item を出力しない（def/trl）
-			if ( $__is_delete_context && in_array( $__isp_key, array( 'def', 'trl' ), true ) ) {
-				// 既存のリビジョンステータス更新は先に実行
-				self::update_revision_status_or_cleanup( $post, $config, $isp );
-				continue;
-			}
-
-			// ★ goo の post_ctrl 削除だけ「最小構成」で即出力して抜ける
-			if ( $__is_delete_context && $__force_delete_via_normal && 'goo' === $__isp_key ) {
-				echo "\n\t\t<item>\n";
-				self::render_guid( $post, $config, $isp );
-				self::render_delete( $post, $config, $isp ); // コメントは render_delete() 側で post_ctrl 専用（now private）を出す
-				echo "\t\t</item>\n";
-				continue;
-			}
-
-			// ★ 非 goo は従来フローのまま（ヘッダあり）。通常削除もここで同じ動作。
 			echo "\n\t\t<item>\n";
 			self::render_guid( $post, $config, $isp );
 			self::render_title( $post, $config, $isp );
 			self::render_link( $post, $config, $isp );
-
-			// ★ yjt の delete 文脈では pubDate を空出力、author は出さない
-			if ( $__is_delete_context && 'yjt' === $__isp_key ) {
-				if ( empty( $config['empty_statuses'] ) ) {
-					$config['empty_statuses'] = array();
-				}
-				if ( ! in_array( (string) $post_status, (array) $config['empty_statuses'], true ) ) {
-					$config['empty_statuses'][] = (string) $post_status;
-				}
-			}
-
 			self::render_pubdate( $post, $config, $isp );
+			self::render_modified( $post, $config, $isp );
+			self::render_expire( $post, $config, $isp );
 
-			// gnf / lnr は削除コンテキストでも modified を出したい（gnf:modified / oa:lastPubDate）
-			$should_render_modified = ( ! $__is_delete_context || in_array( $__isp_key, array( 'gnf', 'lnr' ), true ) );
-
-			// lnr の delete 文脈では post_status が trash 等になり得るため、oa:lastPubDate の許可ステータスに現在値を追加
-			if (
-				$__is_delete_context
-				&& 'lnr' === $__isp_key
-				&& isset( $config['modified'] )
-				&& is_array( $config['modified'] )
-				&& ! empty( $config['modified']['tag'] )
-				&& 'oa:lastPubDate' === (string) $config['modified']['tag']
-			) {
-				if ( empty( $config['modified']['statuses'] ) ) {
-					$config['modified']['statuses'] = array();
-				}
-				if ( ! in_array( (string) $post_status, (array) $config['modified']['statuses'], true ) ) {
-					$config['modified']['statuses'][] = (string) $post_status;
-				}
-			}
-
-			if ( $should_render_modified ) {
-				self::render_modified( $post, $config, $isp );
-			}
-
-			// expire は従来どおり削除コンテキストでは出さない
-			if ( ! $__is_delete_context ) {
-				self::render_expire( $post, $config, $isp );
-			}
-
-			// 削除タグ（通常削除／post_ctrl 合流どちらでも発火）
-			self::render_delete( $post, $config, $isp );
-
-			// 以降は ISP 仕様に応じて（従来どおり）
 			self::update_revision_status_or_cleanup( $post, $config, $isp );
-
-			if ( ! $__is_delete_context ) {
-				self::render_status( $post, $config, $isp );
-				self::render_lnr_pub_status( $post, $config, $isp, $__is_delete_context );
-			}
-
-			if ( ! ( $__is_delete_context && 'yjt' === $__isp_key ) ) {
-				self::render_author( $post, $config, $isp );
-			}
-
+			self::render_status( $post, $config, $isp );
+			self::render_lnr_pub_status( $post, $config, $isp, false );
+			self::render_author( $post, $config, $isp );
 			self::render_category( $post, $config, $isp );
 			self::render_area_city( $post, $config, $isp );
 			self::render_keyword( $post, $config, $isp );
@@ -280,6 +112,111 @@ class Cuerda_Feed_Item_Renderer {
 		}
 
 		wp_reset_postdata();
+	}
+
+	/**
+	 * Apply the configured order, offset and item limit to the combined candidates.
+	 *
+	 * @param WP_Query        $query Normal candidates.
+	 * @param array<int,bool> $withdrawals Deletion candidates keyed by post ID.
+	 * @param string[]        $statuses Configured deletion statuses.
+	 * @param int             $offset Configured offset.
+	 * @return WP_Query
+	 */
+	private static function combine_items( WP_Query $query, array $withdrawals, array $statuses, int $offset ) {
+		$ids     = array_merge( wp_list_pluck( $query->posts, 'ID' ), array_keys( $withdrawals ) );
+		$orderby = $query->get( 'orderby' );
+		if ( 'post__in' === $orderby && $query->get( 'post__in' ) ) {
+			$ids = array_intersect( $query->get( 'post__in' ), $ids );
+		}
+		return new WP_Query(
+			array(
+				'post__in'            => $ids ? array_values( $ids ) : array( 0 ),
+				'post_type'           => $query->get( 'post_type' ),
+				'post_status'         => array_merge( (array) $query->get( 'post_status' ), array( 'publish' ), $statuses ),
+				'has_password'        => false,
+				'orderby'             => $orderby,
+				'order'               => $query->get( 'order' ),
+				'posts_per_page'      => (int) $query->get( 'posts_per_page' ) - $offset,
+				'offset'              => $offset,
+				'no_found_rows'       => true,
+				'ignore_sticky_posts' => true,
+			)
+		);
+	}
+
+	/**
+	 * Output only the numeric identifier and the destination's fixed deletion signal.
+	 *
+	 * @param int    $post_id Post ID.
+	 * @param bool   $excluded Whether this deletion is due to explicit exclusion.
+	 * @param array  $config Feed configuration.
+	 * @param string $isp Target ISP key.
+	 */
+	private static function render_withdrawal( int $post_id, bool $excluded, array $config, string $isp ) {
+		printf( "\n\t\t<item>\n\t\t\t<guid isPermaLink=\"false\">%d</guid>\n", $post_id );
+		if ( 'goo' === $isp && $excluded ) {
+			echo "\t\t\t<!-- This item is now private. -->\n";
+		}
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed deletion element from the explicitly enabled feed configuration.
+		echo "\t\t\t" . $config['delete']['output'] . "\n\t\t</item>\n";
+	}
+
+	/**
+	 * Select numeric identifiers for minimal deletion items without updating the ledger.
+	 *
+	 * @param array  $config Feed configuration.
+	 * @param string $isp Target ISP key.
+	 * @return array<int,bool> Post IDs keyed to whether the article is explicitly excluded.
+	 */
+	private static function get_withdrawals( $config, $isp ) {
+		global $wpdb;
+
+		if ( empty( $config['delete']['minimal'] ) || 'id' !== ( $config['guid'] ?? '' ) ) {
+			return array();
+		}
+		$statuses    = $config['delete']['statuses'];
+		$query       = Cuerda_Feed_Query_Builder::build( $isp, $statuses, true );
+		$withdrawals = array();
+		$public_args = array(
+			'post_type'   => (array) $query->get( 'post_type' ),
+			'post_status' => 'publish',
+		);
+
+		$selected_statuses = (array) $query->get( 'post_status' );
+
+		foreach ( $query->posts as $post_id ) {
+			$post_id = (int) $post_id;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Use current state even when the query or post object is cached.
+			$post = $wpdb->get_row( $wpdb->prepare( "SELECT post_status, post_password, post_type FROM {$wpdb->posts} WHERE ID = %d", $post_id ) );
+			if ( ! $post || '' !== $post->post_password || ! in_array( $post->post_type, $public_args['post_type'], true ) ) {
+				continue;
+			}
+			if ( 'publish' === $post->post_status ) {
+				if ( in_array( 'publish', $selected_statuses, true )
+					&& '1' === (string) get_post_meta( $post_id, '_cuerda_total_has_publish', true )
+					&& cuerda_is_post_excluded_for_isp( $post_id, $isp )
+					&& cuerda_withdraw_on_exclude( $isp )
+					&& Cuerda_Feed_Public_Post::read( $post_id, $public_args )
+				) {
+					$withdrawals[ $post_id ] = true;
+				}
+				continue;
+			}
+			if ( ! in_array( $post->post_status, $statuses, true ) || ! in_array( $post->post_status, $selected_statuses, true ) ) {
+				continue;
+			}
+			// Read the canonical value directly. The legacy ledger helper may migrate metadata.
+			$revision = get_post_meta( $post_id, 'cuerda_revision_status', true );
+			$revision = is_string( $revision ) ? json_decode( $revision, true ) : $revision;
+			if ( '1' === (string) get_post_meta( $post_id, '_cuerda_total_demoted', true )
+				|| ( is_array( $revision ) && is_array( $revision['total'] ?? null ) && 'publish' === ( $revision['total']['from'] ?? null ) )
+			) {
+				$withdrawals[ $post_id ] = false;
+			}
+		}
+
+		return $withdrawals;
 	}
 
 		/**
@@ -2321,14 +2258,15 @@ class Cuerda_Feed_Item_Renderer {
 		$tab5 = $ctx['tab5'] ?? "\t\t\t\t\t";
 
 		// パーマリンク構造と rel_urlpass の関係を吸収して URL を作る（%post_id% の拡張子も継承）
-		$build_item_url = static function ( $post_id, $rel_urlpass ) {
+		$build_item_url = static function ( $related_post, $rel_urlpass ) {
 			$structure = (string) get_option( 'permalink_structure', '' );
 
 			// rel_urlpass 未設定なら素直にパーマリンク
 			if ( $rel_urlpass === '' ) {
-				return get_permalink( $post_id );
+				return get_permalink( $related_post );
 			}
 
+			$post_id = $related_post instanceof WP_Post ? $related_post->ID : (int) $related_post;
 			// ベースURLは末尾スラッシュを一律1つに正規化
 			$base = rtrim( (string) $rel_urlpass, '/' );
 
@@ -2402,10 +2340,18 @@ class Cuerda_Feed_Item_Renderer {
 			$post_type_option = Cuerda_Options_Helper::str( 'cuerda_total_post_type', 'post' );
 			$post_types       = $post_type_option ? array_map( 'trim', explode( ',', $post_type_option ) ) : array( 'post' );
 
-			// 公開ステータス（通常の関連リンクではオプションに従う）
-			$publish_status = Cuerda_Options_Helper::opt( 'cuerda_total_post_status', array( 'publish' ) );
-		if ( empty( $publish_status ) ) {
+		$publish_status = Cuerda_Options_Helper::opt( 'cuerda_total_post_status', array( 'publish' ) );
+		if ( is_string( $publish_status ) ) {
+			$publish_status = array_map( 'trim', explode( ',', $publish_status ) );
+		}
+		$publish_status = array_filter( (array) $publish_status, 'is_string' );
+		if ( ! array_filter( $publish_status ) ) {
 			$publish_status = array( 'publish' );
+		}
+		$post_types     = Cuerda_Feed_Public_Post::types( array_map( 'trim', $post_types ) );
+		$publish_status = Cuerda_Feed_Public_Post::statuses( $publish_status );
+		if ( ! $post_types || ! $publish_status ) {
+			return;
 		}
 
 			// 除外タグ
@@ -2516,7 +2462,7 @@ class Cuerda_Feed_Item_Renderer {
 
 		if ( ! empty( $tag_ids ) || ! empty( $cat_ids ) ) {
 			// 第1パス：同一タグ／同一カテゴリ
-			$candidate_ids = get_posts( $base ); // ID配列
+			$candidate_ids = get_posts( Cuerda_Feed_Public_Post::constrain( $base ) ); // ID配列
 		} else {
 			// fallback：taxonomy が得られない場合は同一 post type の公開記事
 			$current_post_type = get_post_type( $post );
@@ -2524,7 +2470,7 @@ class Cuerda_Feed_Item_Renderer {
 			if ( is_string( $current_post_type ) && '' !== $current_post_type ) {
 				$fallback_args = array(
 					'post_type'              => $current_post_type,
-					'post_status'            => 'publish',
+					'post_status'            => $publish_status,
 					'posts_per_page'         => max( (int) $rel_count + 1, 1 ),
 					'ignore_sticky_posts'    => true,
 					'has_password'           => false,
@@ -2540,7 +2486,7 @@ class Cuerda_Feed_Item_Renderer {
 					$fallback_args['tag__not_in'] = $tag__not_in;
 				}
 
-				$candidate_ids = get_posts( $fallback_args ); // ID配列
+				$candidate_ids = get_posts( Cuerda_Feed_Public_Post::constrain( $fallback_args ) ); // ID配列
 			}
 		}
 
@@ -2549,8 +2495,8 @@ class Cuerda_Feed_Item_Renderer {
 		$candidate_ids = array_values(
 			array_filter(
 				array_map( 'intval', (array) $candidate_ids ),
-				static function ( $id ) use ( $self_id ) {
-					return $id !== $self_id;
+				static function ( $id ) use ( $self_id, $base ) {
+					return $id !== $self_id && Cuerda_Feed_Public_Post::read( $id, $base );
 				}
 			)
 		);
@@ -2604,7 +2550,7 @@ class Cuerda_Feed_Item_Renderer {
 
 					$new_posts_args = array(
 						'post_type'              => $post_types,
-						'post_status'            => 'publish', // 新着は常に publish のみ
+						'post_status'            => $publish_status,
 						'posts_per_page'         => $posts_per_page,
 						'ignore_sticky_posts'    => true,
 						'has_password'           => false,
@@ -2621,7 +2567,7 @@ class Cuerda_Feed_Item_Renderer {
 						$new_posts_args['tag__not_in'] = $tag__not_in;
 					}
 
-					$raw_ids = get_posts( $new_posts_args );
+					$raw_ids = get_posts( Cuerda_Feed_Public_Post::constrain( $new_posts_args ) );
 
 					// 除外リストをルックアップテーブル化
 					$exclude_lookup = array();
@@ -2639,7 +2585,7 @@ class Cuerda_Feed_Item_Renderer {
 						if ( $maybe_id <= 0 ) {
 							continue;
 						}
-						if ( isset( $exclude_lookup[ $maybe_id ] ) ) {
+						if ( isset( $exclude_lookup[ $maybe_id ] ) || ! Cuerda_Feed_Public_Post::read( $maybe_id, $new_posts_args ) ) {
 							continue; // 自記事 or 通常リンクに使ったものはスキップ
 						}
 
@@ -2671,16 +2617,17 @@ class Cuerda_Feed_Item_Renderer {
 			// 「通常リンク → 新着投稿」の順序を確実に保証する
 			foreach ( $final_ids as $rel_id ) {
 				$rel_id = (int) $rel_id;
-				if ( $rel_id <= 0 ) {
+				$related_post = Cuerda_Feed_Public_Post::read( $rel_id, $base );
+				if ( ! $related_post ) {
 					continue;
 				}
 
-				$title = get_the_title( $rel_id );
+				$title = get_the_title( $related_post );
 				if ( '' === $title ) {
 					continue;
 				}
 
-				$url = $build_item_url( $rel_id, $rel_urlpass );
+				$url = $build_item_url( $related_post, $rel_urlpass );
 
 				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
 				echo $tab3 . "<oa:reflink>\n";
@@ -2721,7 +2668,7 @@ class Cuerda_Feed_Item_Renderer {
 			$rel_query_args['tag__not_in'] = $tag__not_in;
 		}
 
-		$rel_query = new WP_Query( $rel_query_args );
+		$rel_query = new WP_Query( Cuerda_Feed_Public_Post::constrain( $rel_query_args ) );
 
 		if ( ! ( $rel_query instanceof WP_Query ) || ! $rel_query->have_posts() ) {
 			return;
@@ -2735,10 +2682,9 @@ class Cuerda_Feed_Item_Renderer {
 		switch ( $format ) {
 
 			case 'goo': // <smp:relation><smp:caption/><smp:url/></smp:relation>
-				while ( $rel_query->have_posts() ) {
-					$rel_query->the_post();
+				while ( $related_post = Cuerda_Feed_Public_Post::advance( $rel_query ) ) {
 					$title = (string) get_the_title();
-					$url   = $build_item_url( get_the_ID(), $rel_urlpass );
+					$url   = $build_item_url( $related_post, $rel_urlpass );
 
 					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
 					echo $tab3 . "<smp:relation>\n";
@@ -2752,15 +2698,14 @@ class Cuerda_Feed_Item_Renderer {
 				return;
 
 			case 'gnf': // <gnf:relatedLink title="" link="" [thumbnail=""] />
-				while ( $rel_query->have_posts() ) {
-					$rel_query->the_post();
+				while ( $related_post = Cuerda_Feed_Public_Post::advance( $rel_query ) ) {
 					$title = (string) get_the_title();
-					$url   = $build_item_url( get_the_ID(), $rel_urlpass );
+					$url   = $build_item_url( $related_post, $rel_urlpass );
 
 					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
 					echo $tab3 . '<gnf:relatedLink title="' . esc_attr( wp_strip_all_tags( $title ) ) . '" link="' . esc_url( $url ) . '"';
 
-					$thumb = get_the_post_thumbnail_url( get_the_ID(), 'thumbnail' );
+					$thumb = get_the_post_thumbnail_url( $related_post, 'thumbnail' );
 					if ( $thumb ) {
 						echo ' thumbnail="' . esc_url( $thumb ) . '"';
 					}
@@ -2776,15 +2721,14 @@ class Cuerda_Feed_Item_Renderer {
 				}
 				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
 				echo $tab3 . "<snf:advertisement>\n";
-				while ( $rel_query->have_posts() ) {
-					$rel_query->the_post();
+				while ( $related_post = Cuerda_Feed_Public_Post::advance( $rel_query ) ) {
 					$title = (string) get_the_title();
-					$url   = $build_item_url( get_the_ID(), $rel_urlpass );
+					$url   = $build_item_url( $related_post, $rel_urlpass );
 
 					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
 					echo $tab4 . '<snf:sponsoredLink link="' . esc_url( $url ) . '"';
 
-					$thumb = get_the_post_thumbnail_url( get_the_ID(), 'thumbnail' );
+					$thumb = get_the_post_thumbnail_url( $related_post, 'thumbnail' );
 					if ( $thumb ) {
 						echo ' thumbnail="' . esc_url( $thumb ) . '"';
 					}
@@ -2800,16 +2744,15 @@ class Cuerda_Feed_Item_Renderer {
 			case 'dcm': // <relatedLink title="" link="" [thumbnail=""] />
 			case 'spb': // <relatedLink title="" url="" />
 				$is_dcm = ( 'dcm' === $format );
-				while ( $rel_query->have_posts() ) {
-					$rel_query->the_post();
+				while ( $related_post = Cuerda_Feed_Public_Post::advance( $rel_query ) ) {
 					$title = (string) get_the_title();
-					$url   = $build_item_url( get_the_ID(), $rel_urlpass );
+					$url   = $build_item_url( $related_post, $rel_urlpass );
 
 					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
 					echo $tab3 . '<relatedLink title="' . esc_attr( wp_strip_all_tags( $title ) ) . '" ' . ( $is_dcm ? 'link="' : 'url="' ) . esc_url( $url ) . '"';
 
 					if ( $is_dcm ) {
-						$thumb = get_the_post_thumbnail_url( get_the_ID(), 'thumbnail' );
+						$thumb = get_the_post_thumbnail_url( $related_post, 'thumbnail' );
 						if ( $thumb ) {
 							echo ' thumbnail="' . esc_url( $thumb ) . '"';
 						}
@@ -2820,10 +2763,9 @@ class Cuerda_Feed_Item_Renderer {
 				return;
 
 			case 'ldn': // <ldnfeed:rel><ldnfeed:rel_subject/><ldnfeed:rel_link/></ldnfeed:rel>
-				while ( $rel_query->have_posts() ) {
-					$rel_query->the_post();
+				while ( $related_post = Cuerda_Feed_Public_Post::advance( $rel_query ) ) {
 					$title = (string) get_the_title();
-					$url   = $build_item_url( get_the_ID(), $rel_urlpass );
+					$url   = $build_item_url( $related_post, $rel_urlpass );
 
 					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
 					echo $tab3 . "<ldnfeed:rel>\n";
@@ -2840,10 +2782,9 @@ class Cuerda_Feed_Item_Renderer {
 			case 'isn': // <relatedLinks><relatedLink><title/><url/></relatedLink>...</relatedLinks>
 				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
 				echo $tab3 . "<relatedLinks>\n";
-				while ( $rel_query->have_posts() ) {
-					$rel_query->the_post();
+				while ( $related_post = Cuerda_Feed_Public_Post::advance( $rel_query ) ) {
 					$title = (string) get_the_title();
-					$url   = $build_item_url( get_the_ID(), $rel_urlpass );
+					$url   = $build_item_url( $related_post, $rel_urlpass );
 
 					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
 					echo $tab4 . "<relatedLink>\n";
@@ -2862,10 +2803,9 @@ class Cuerda_Feed_Item_Renderer {
 			case 'yjt': // <yj:related><yj:link yj:url="">CDATA(title)</yj:link>...</yj:related>
 				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
 				echo $tab3 . "<yj:related>\n";
-				while ( $rel_query->have_posts() ) {
-					$rel_query->the_post();
+				while ( $related_post = Cuerda_Feed_Public_Post::advance( $rel_query ) ) {
 					$title = (string) get_the_title();
-					$url   = $build_item_url( get_the_ID(), $rel_urlpass );
+					$url   = $build_item_url( $related_post, $rel_urlpass );
 
 					echo $tab4 . '<yj:link yj:url="' . esc_url( $url ) . '"><![CDATA[' . cuerda_xml_cdata( wp_strip_all_tags( (string) $title ) ) . ']]></yj:link>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CDATA content secured by cuerda_xml_cdata()
 				}
@@ -2875,10 +2815,9 @@ class Cuerda_Feed_Item_Renderer {
 				return;
 
 			case 'trl': // <trill:relatedItem><trill:title/><trill:link/></trill:relatedItem>
-				while ( $rel_query->have_posts() ) {
-					$rel_query->the_post();
+				while ( $related_post = Cuerda_Feed_Public_Post::advance( $rel_query ) ) {
 					$title = (string) get_the_title();
-					$url   = $build_item_url( get_the_ID(), $rel_urlpass );
+					$url   = $build_item_url( $related_post, $rel_urlpass );
 
 					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
 					echo $tab3 . "<trill:relatedItem>\n";

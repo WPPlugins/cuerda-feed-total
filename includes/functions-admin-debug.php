@@ -18,10 +18,9 @@ function cuerda_request_flag( $key ) {
 		return false;
 	}
 	$raw = filter_input( INPUT_GET, $key, FILTER_UNSAFE_RAW, FILTER_REQUIRE_SCALAR );
-	if ( null === $raw ) {
+	if ( ! is_string( $raw ) ) {
 		return false;
 	}
-	$raw = sanitize_text_field( (string) $raw );
 
 	// ?key のみ（空文字）は true
 	if ( $raw === '' ) {
@@ -43,191 +42,113 @@ function cuerda_is_log_optout() {
 }
 
 /**
- * 管理用デバッグ情報をコメント出力する
+ * Output public support diagnostics.
  *
- * @param string $isp         ISP識別子（例: 'goo', 'ynf').
- * @param string $request_uri リクエストURI（任意）.
+ * @param string $isp Public distribution target code.
+ * @return void
  */
-function cuerda_output_admin_debug_comment( $isp, $request_uri ) {
-	// 未設定時は '0' を既定値に（opt-outしない）
-	$optout_admin = (string) get_option( 'cuerda_total_optout_admininfo', '0' );
-	if ( $optout_admin === '1' ) {
+function cuerda_output_admin_debug_comment( $isp ) {
+	$optout = get_option( 'cuerda_total_optout_admininfo', '0' );
+	if ( ! in_array( $optout, array( '0', '', 0, false ), true ) || ! cuerda_request_flag( 'admin' ) ) {
 		return;
 	}
 
-	// admin フラグ必須（ログイン有無は不問）
-	if ( ! cuerda_request_flag( 'admin' ) ) {
-		return;
+	// Use the actual related-link caps. Zero denotes a target without that setting.
+	$related_limits = array(
+		'def' => 0,
+		'ynf' => 5,
+		'yjt' => 5,
+		'goo' => 3,
+		'dcm' => 3,
+		'spb' => 5,
+		'snf' => 2,
+		'gnf' => 3,
+		'lnr' => 5,
+		'ldn' => 3,
+		'isn' => 3,
+		'ant' => 0,
+		'trl' => 3,
+	);
+	$isp            = is_string( $isp ) && isset( $related_limits[ $isp ] ) ? $isp : 'unknown';
+	$version        = defined( 'CUERDA_FEED_TOTAL_VERSION' ) ? CUERDA_FEED_TOTAL_VERSION : '';
+	if ( ! is_string( $version ) || ! preg_match( '/\A[0-9]+\.[0-9]+\.[0-9]+\z/', $version ) ) {
+		$version = 'unknown';
 	}
 
 	echo "<!-- cuerda admin info begin \n\n";
-	cuerda_output_admin_version_info();
-	cuerda_output_admin_request_info( $isp, $request_uri );
-	cuerda_output_admin_category_list();
-	cuerda_output_admin_tag_list();
-	cuerda_output_admin_options( $isp );
-	cuerda_output_isp_details( $isp );
-	cuerda_output_admin_memory_usage();
+	echo 'Version: ' . esc_html( $version ) . "\n";
+	echo 'ISP: ' . esc_html( $isp ) . "\n";
+	if ( isset( $related_limits[ $isp ] ) ) {
+		cuerda_output_public_admin_settings( $isp, $related_limits[ $isp ] );
+	}
 	echo " cuerda admin info end -->\n";
 }
 
-/** 利用バージョン */
-function cuerda_output_admin_version_info() {
-	$version = defined( 'CUERDA_FEED_TOTAL_VERSION' ) ? CUERDA_FEED_TOTAL_VERSION : 'unknown';
-	echo 'Version: ' . esc_html( $version ) . "\n";
-}
-
 /**
- * リクエスト概要.
+ * Render only the approved settings for a validated public distribution target.
  *
- * @param string $isp         ISP識別子.
- * @param string $request_uri リクエストURI.
+ * @param string $isp Public distribution target code.
+ * @param int    $related_limit Maximum related links, or zero for unsupported targets.
  * @return void
  */
-function cuerda_output_admin_request_info( $isp, $request_uri ) {
-	echo 'ISP: ' . esc_html( strtolower( (string) $isp ) ) . "\n";
-	echo 'Request-URI: ' . esc_html( (string) $request_uri ) . "\n";
-}
-
-/** カテゴリ一覧 */
-function cuerda_output_admin_category_list() {
-	$cat_raw = filter_input( INPUT_GET, 'cat', FILTER_UNSAFE_RAW, FILTER_REQUIRE_SCALAR );
-	if ( null === $cat_raw ) {
-		echo "&cat=true\n"; // ヒントのみ表示
-		return;
+function cuerda_output_public_admin_settings( $isp, $related_limit ) {
+	$prefix = 'cuerda_' . $isp . '_';
+	$flags  = array( 'cuerda_total_post_ctrl', $prefix . 'strip_shortcodes' );
+	if ( 'def' !== $isp ) {
+		$flags[] = $prefix . 'icatch';
+	}
+	if ( 'ynf' === $isp ) {
+		$flags[] = 'cuerda_ynf_output_summary';
+		$flags[] = 'cuerda_ynf_multi_paragraph_images';
 	}
 
-	$cat_str = sanitize_text_field( (string) $cat_raw );
-	$cat_on  = filter_var( $cat_str, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE );
-	if ( ! $cat_on ) {
-		echo "&cat=true\n"; // false 指定時もヒントのみ
-		return;
+	foreach ( $flags as $key ) {
+		$value = get_option( $key, '' );
+		if ( in_array( $value, array( '1', 1, true ), true ) ) {
+			printf( "%s: enabled\n", esc_html( $key ) );
+		} elseif ( in_array( $value, array( '', '0', 0, false ), true ) ) {
+			printf( "%s: disabled\n", esc_html( $key ) );
+		}
 	}
 
-	echo "\n[Categories]\n";
-	$categories = get_categories(
-		array(
-			'orderby'    => 'count',
-			'order'      => 'DESC',
-			'hide_empty' => false,
-		)
-	);
-	foreach ( $categories as $cat ) {
-		echo esc_url( get_category_link( $cat->term_id ) ) . "\t=>\t" . esc_html( $cat->name ) . "\t(term_id=" . intval( $cat->term_id ) . ")\n";
+	if ( 'ynf' !== $isp ) {
+		cuerda_output_public_admin_count( $prefix . 'posts_per_page', 1, 100 );
 	}
-}
-
-/** タグ一覧 */
-function cuerda_output_admin_tag_list() {
-	$tag_raw = filter_input( INPUT_GET, 'tag', FILTER_UNSAFE_RAW, FILTER_REQUIRE_SCALAR );
-	if ( null === $tag_raw ) {
-		echo "&tag=true\n"; // ヒントのみ表示
-		return;
+	if ( $related_limit > 0 ) {
+		cuerda_output_public_admin_count( $prefix . 'rel_count', 0, $related_limit );
 	}
 
-	$tag_str = sanitize_text_field( (string) $tag_raw );
-	$tag_on  = filter_var( $tag_str, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE );
-	if ( ! $tag_on ) {
-		echo "&tag=true\n"; // false 指定時もヒントのみ
-		return;
+	$source_key = $prefix . 'content_source';
+	$source     = get_option( $source_key, 'post_content' );
+	if ( '' === $source ) {
+		$source = 'post_content';
 	}
-
-	echo "\n[Tags]\n";
-	$tags = get_tags(
-		array(
-			'orderby'    => 'count',
-			'order'      => 'DESC',
-			'hide_empty' => false,
-		)
-	);
-	foreach ( $tags as $tag ) {
-		echo esc_url( get_tag_link( $tag->term_id ) ) . "\t=>\t" . esc_html( $tag->name ) . "\t(term_id=" . intval( $tag->term_id ) . ")\n";
+	if ( in_array( $source, array( 'post_content', 'theme_template' ), true ) ) {
+		printf( "%s: %s\n", esc_html( $source_key ), esc_html( $source ) );
 	}
 }
 
 /**
- * 基本設定のオプション状態出力.
+ * Render a bounded setting or its default marker. Values outside the public format are omitted.
  *
- * @param string $isp ISP識別子.
+ * @param string $key Approved option name.
+ * @param int    $min Smallest allowed value.
+ * @param int    $max Largest allowed value.
  * @return void
  */
-function cuerda_output_admin_options( $isp ) {
-	echo "\n[admin_Options]\n";
-
-	$keys = array(
-		'cuerda_total_post_status',
-		'cuerda_total_post_type',
-		'cuerda_total_post_ctrl',
-		'cuerda_total_link_override',
-		'cuerda_total_rel_urlpass',
-		'cuerda_total_optout_log',
-		'cuerda_total_optout_admininfo',
-	);
-
-	foreach ( $keys as $key ) {
-		if ( 'cuerda_total_optout_log' === $key || 'cuerda_total_optout_admininfo' === $key ) {
-			$val = get_option( $key, '0' );
-		} else {
-			$val = get_option( $key );
-		}
-		echo esc_html( $key ) . ' => ' . esc_html( maybe_serialize( $val ) ) . "\n";
+function cuerda_output_public_admin_count( $key, $min, $max ) {
+	$value = get_option( $key, '' );
+	if ( '' === $value ) {
+		printf( "%s: default\n", esc_html( $key ) );
+		return;
 	}
 
-	// ISPごとの選択状態
-	$choice_array = get_option( 'cuerda_total_choice', array() );
-	if ( is_array( $choice_array ) ) {
-		foreach ( $choice_array as $isp_code => $flag ) {
-			echo esc_html( "cuerda_total_choice_{$isp_code}" ) . ' => ' . esc_html( (string) $flag ) . "\n";
-		}
-	}
-}
-
-/**
- * ISP関連オプション出力.
- *
- * @param string $isp ISP識別子.
- * @return void
- */
-function cuerda_output_isp_details( $isp ) {
-	echo "\n[ISP: " . esc_html( strtolower( (string) $isp ) ) . " Details]\n";
-
-	$prefix      = 'cuerda_' . strtolower( (string) $isp ) . '_';
-	$all_options = wp_load_alloptions();
-
-	$matched = array();
-	foreach ( $all_options as $option_name => $option_value ) {
-		if ( 0 === strpos( $option_name, $prefix ) ) {
-			$option_value = maybe_unserialize( $option_value );
-			if ( '' !== $option_value && null !== $option_value ) {
-				$matched[ $option_name ] = $option_value;
-			}
-		}
+	if ( ! is_int( $value ) && ( ! is_string( $value ) || ! preg_match( '/\A(?:0|[1-9][0-9]{0,2})\z/', $value ) ) ) {
+		return;
 	}
 
-	if ( ! empty( $matched ) ) {
-		ksort( $matched, SORT_STRING );
-		$max_len = max( array_map( 'strlen', array_keys( $matched ) ) );
-
-		foreach ( $matched as $name => $val ) {
-			$padding = str_repeat( ' ', max( 0, $max_len - strlen( $name ) ) );
-			if ( is_array( $val ) ) {
-				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-					echo esc_html( $name ) . esc_html( $padding ) . ' => ' . esc_html( wp_json_encode( $val ) ) . "\n";
-				}
-			} else {
-				echo esc_html( $name ) . esc_html( $padding ) . ' => ' . esc_html( (string) $val ) . "\n";
-			}
-		}
-	} else {
-		echo 'No options found for ISP: ' . esc_html( strtolower( (string) $isp ) ) . "\n";
+	$count = (int) $value;
+	if ( $count >= $min && $count <= $max ) {
+		printf( "%s: %d\n", esc_html( $key ), $count );
 	}
-}
-
-/** メモリ使用量の出力 */
-function cuerda_output_admin_memory_usage() {
-	echo "\n[memory_usage]\n";
-	$current = round( memory_get_usage() / 1024 / 1024, 2 );
-	$peak    = round( memory_get_peak_usage() / 1024 / 1024, 2 );
-	echo 'mem_usage                 => ' . esc_html( $current . 'MB' ) . "\n";
-	echo 'peak_mem_usage            => ' . esc_html( $peak . 'MB' ) . "\n\n";
 }

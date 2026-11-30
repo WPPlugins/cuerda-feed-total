@@ -26,6 +26,9 @@ final class Cuerda_Feed_Cache_Invalidator {
 		}
 		self::$initialized = true;
 
+		add_action( 'pre_post_update', array( __CLASS__, 'before_post_update' ), 10, 2 );
+		add_action( 'post_updated', array( __CLASS__, 'after_post_update' ), 10, 3 );
+		add_action( 'deleted_post', array( __CLASS__, 'on_before_delete_post' ), 10, 2 );
 		add_action( 'transition_post_status', array( __CLASS__, 'on_transition_post_status' ), 20, 3 );
 		add_action( 'save_post', array( __CLASS__, 'on_save_post' ), 30, 3 );
 		add_action( 'trashed_post', array( __CLASS__, 'on_trashed_post' ), 10, 1 );
@@ -41,6 +44,50 @@ final class Cuerda_Feed_Cache_Invalidator {
 		add_action( 'updated_option', array( __CLASS__, 'on_updated_option' ), 10, 3 );
 		add_action( 'added_option', array( __CLASS__, 'on_added_option' ), 10, 2 );
 		add_action( 'deleted_option', array( __CLASS__, 'on_deleted_option' ), 10, 1 );
+	}
+
+	/**
+	 * Invalidate before a change to a post's public eligibility.
+	 *
+	 * @param int   $post_id Post ID.
+	 * @param array $data New post data.
+	 * @return void
+	 */
+	public static function before_post_update( $post_id, $data ) {
+		$before = get_post( $post_id );
+		if ( self::is_target_post( $before ) && self::visibility_changed( $before, $data ) ) {
+			self::mark_all_dirty( 'pre_post_update' );
+		}
+	}
+
+	/**
+	 * Invalidate after a visibility change, including departure from a feed post type.
+	 *
+	 * @param int     $post_id Post ID.
+	 * @param WP_Post $after Updated post.
+	 * @param WP_Post $before Previous post.
+	 * @return void
+	 */
+	public static function after_post_update( $post_id, $after, $before ) {
+		if ( ( self::is_target_post( $before ) || self::is_target_post( $after ) ) && self::visibility_changed( $before, $after->to_array() ) ) {
+			self::mark_all_dirty( 'post_updated' );
+		}
+	}
+
+	/**
+	 * Identify updates that can revoke public visibility.
+	 *
+	 * @param WP_Post $before Previous values.
+	 * @param array   $data Updated values.
+	 * @return bool
+	 */
+	private static function visibility_changed( $before, $data ) {
+		foreach ( array( 'post_status', 'post_type', 'post_date', 'post_date_gmt', 'post_password' ) as $field ) {
+			if ( isset( $data[ $field ] ) && $data[ $field ] !== $before->$field ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -305,7 +352,11 @@ final class Cuerda_Feed_Cache_Invalidator {
 	private static function mark_dirty_for_option( $option, $hook_name ) {
 		$option = sanitize_key( (string) $option );
 		$reason = sanitize_key( (string) $hook_name ) . ':' . $option;
-		if ( 0 === strpos( $option, 'cuerda_total_' ) ) {
+		if ( 'cuerda_total_last_delta_run_ts' === $option ) {
+			// Feed generation writes this internal cursor. It does not change post visibility.
+			return;
+		}
+		if ( 0 === strpos( $option, 'cuerda_total_' ) || in_array( $option, array( 'timezone_string', 'gmt_offset' ), true ) ) {
 			self::mark_all_dirty( $reason );
 		} elseif ( 0 === strpos( $option, 'cuerda_lnr_' ) ) {
 			self::mark_lnr_dirty( $reason );
@@ -489,20 +540,24 @@ final class Cuerda_Feed_Cache_Invalidator {
 	 * @return void
 	 */
 	private static function mark_all_dirty( $reason ) {
-		self::mark_lnr_dirty( $reason );
-		self::mark_gnf_dirty( $reason );
+		self::load_cache_manager();
+		if ( class_exists( 'Cuerda_Feed_Cache_Manager' ) && Cuerda_Feed_Cache_Manager::invalidate_generation() ) {
+			self::mark_lnr_dirty( $reason, false );
+			self::mark_gnf_dirty( $reason, false );
+		}
 	}
 
 	/**
 	 * Mark the LNR feed cache dirty.
 	 *
 	 * @param string $reason Dirty reason.
+	 * @param bool   $invalidate Whether to advance the site generation.
 	 * @return void
 	 */
-	private static function mark_lnr_dirty( $reason ) {
+	private static function mark_lnr_dirty( $reason, $invalidate = true ) {
 		self::load_cache_manager();
 		if ( class_exists( 'Cuerda_Feed_Cache_Manager' ) ) {
-			Cuerda_Feed_Cache_Manager::mark_dirty( 'lnr', $reason );
+			Cuerda_Feed_Cache_Manager::mark_dirty( 'lnr', $reason, $invalidate );
 		}
 	}
 
@@ -510,17 +565,22 @@ final class Cuerda_Feed_Cache_Invalidator {
 	 * Mark every GNF variant dirty.
 	 *
 	 * @param string $reason Dirty reason.
+	 * @param bool   $invalidate Whether to advance the site generation.
 	 * @return void
 	 */
-	private static function mark_gnf_dirty( $reason ) {
+	private static function mark_gnf_dirty( $reason, $invalidate = true ) {
 		self::load_cache_manager();
 		if ( ! class_exists( 'Cuerda_Feed_Cache_Manager' ) ) {
 			return;
 		}
 
+		if ( $invalidate && ! Cuerda_Feed_Cache_Manager::invalidate_generation() ) {
+			return;
+		}
+
 		foreach ( array( 'default', 'ggn', 'gnp', 'gst' ) as $variant ) {
 			$scope = Cuerda_Feed_Cache_Manager::get_cache_scope( 'gnf', $variant );
-			Cuerda_Feed_Cache_Manager::mark_dirty( $scope, $reason );
+			Cuerda_Feed_Cache_Manager::mark_dirty( $scope, $reason, false );
 		}
 	}
 

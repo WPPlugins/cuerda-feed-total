@@ -86,13 +86,14 @@ class Cuerda_Feed_Generator_YNF {
 			require_once __DIR__ . '/class-feed-query-builder.php';
 		}
 		$q = \Cuerda_Feed_Query_Builder::build( $this->isp );
+		$public_post = $q ? Cuerda_Feed_Public_Post::advance( $q ) : null;
 
 		header( 'Content-Type: application/xml; charset=UTF-8' );
 		ob_start();
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- XML declaration
 		echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 
-		if ( ! $q || ! $q->have_posts() ) {
+		if ( ! $public_post ) {
 			// 空フィード
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- indentation only
 			echo '<YJNewsFeed Version="1.0">' . "\n";
@@ -109,8 +110,7 @@ class Cuerda_Feed_Generator_YNF {
 			return;
 		}
 
-		$q->the_post();
-		$post_id = get_the_ID();
+		$post_id = $public_post->ID;
 
 		// ---- Post Ctrl: YNF 除外（_cuerda_post_exclude_ynf=1） ----
 		if ( self::ynf_is_excluded( $post_id ) ) {
@@ -790,8 +790,9 @@ class Cuerda_Feed_Generator_YNF {
 		$text = preg_replace( '/\s{2,}/u', ' ', (string) $text );
 		$text = self::ynf_remove_japanese_boundary_spaces( (string) $text );
 		$text = trim( (string) $text );
+		// Keep the previous no-split behavior on builds without mbregex.
 		if ( function_exists( 'mb_split' ) ) {
-			$parts = mb_split( '[。．!！?？]', $text );
+			$parts = preg_split( '/[。．!！?？]/u', $text, 2 );
 			if ( is_array( $parts ) && isset( $parts[0] ) ) {
 				$text = trim( (string) $parts[0] );
 			}
@@ -1309,11 +1310,11 @@ class Cuerda_Feed_Generator_YNF {
 				$args['tag__not_in'] = $tag__not_in;
 			}
 
-			$r = new \WP_Query( $args );
+			require_once __DIR__ . '/class-feed-public-post.php';
+			$r = new \WP_Query( Cuerda_Feed_Public_Post::constrain( $args ) );
 			if ( $r->have_posts() ) {
 				$added = 0;
-				while ( $r->have_posts() ) {
-					$r->the_post();
+				while ( Cuerda_Feed_Public_Post::advance( $r ) ) {
 					$rel_id = (int) get_the_ID();
 
 					// DBでの post__not_in は使わず、ここで現在記事を除外
